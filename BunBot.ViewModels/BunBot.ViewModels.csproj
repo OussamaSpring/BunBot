@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BunBot.Models\BunBot.Models.csproj" />
+    <ProjectReference Include="..\BunBot.Services\BunBot.Services.csproj" />
+  </ItemGroup>
+
+</Project>
