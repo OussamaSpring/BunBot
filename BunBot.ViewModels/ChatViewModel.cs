@@ -117,6 +117,12 @@ public class ChatViewModel : BaseViewModel
         });
     }
 
+    public ChatViewModel(ChatService chatService, ModelRegistry modelRegistry)
+    {
+        _chatService = chatService;
+        _modelRegistry = modelRegistry;
+    }
+
     // ── Load existing chat ────────────────────────────────────
 
     public async Task LoadChatAsync(Chat chat)
