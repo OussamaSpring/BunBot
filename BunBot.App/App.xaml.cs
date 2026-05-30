@@ -1,14 +1,58 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using BunBot.App.Services;
+using BunBot.Data.Database;
+using BunBot.Data.Repositories;
+using BunBot.Data.Repositories.Interfaces;
+using BunBot.Services;
+using BunBot.Services.Chat;
+using BunBot.Services.Models;
+using BunBot.Services.Runtime;
+using BunBot.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
-namespace BunBot.App
+namespace BunBot.App;
+
+public partial class App : Application
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
-    public partial class App : Application
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    protected override void OnStartup(StartupEventArgs e)
     {
+        base.OnStartup(e);
+
+        var services = new ServiceCollection();
+        ConfigureServices(services);
+        Services = services.BuildServiceProvider();
+
+        // Initialize database
+        Services.GetRequiredService<DatabaseInitializer>().Initialize();
+
+        // Apply saved theme
+        Services.GetRequiredService<ThemeService>().ApplySavedTheme();
     }
 
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        // Database
+        services.AddSingleton<DatabaseConnection>();
+        services.AddSingleton<DatabaseInitializer>();
+
+        // Repositories
+        services.AddSingleton<IChatRepository, ChatRepository>();
+        services.AddSingleton<IMessageRepository, MessageRepository>();
+        services.AddSingleton<ISettingsRepository, SettingsRepository>();
+        services.AddSingleton<IModelRepository, ModelRepository>();
+
+        // Services
+        services.AddSingleton<IModelRuntime, LlamaCppRuntime>();
+        services.AddSingleton<ModelRegistry>();
+        services.AddSingleton<ModelDownloader>();
+        services.AddSingleton<ChatService>();
+
+        // App services
+        services.AddSingleton<ThemeService>();
+
+        // ViewModels
+        services.AddSingleton<MainViewModel>();
+    }
 }

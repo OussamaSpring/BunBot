@@ -1,0 +1,31 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        WPF does not support multi-layer box shadows natively.
+        MaterialDesignInXamlToolkit provides its own elevation system
+        via the materialDesign:ElevationAssist.Elevation attached property.
+
+        Use these keys as documentation/reference for which MD elevation
+        level maps to which token level from your design:
+
+        Elevation 1  → ElevationAssist.Elevation="Dp1"
+        Elevation 2  → ElevationAssist.Elevation="Dp2"
+        Elevation 3  → ElevationAssist.Elevation="Dp3"
+        Elevation 4  → ElevationAssist.Elevation="Dp4"
+        Elevation 5  → ElevationAssist.Elevation="Dp8"
+
+        Example usage in a View:
+        <materialDesign:Card materialDesign:ElevationAssist.Elevation="Dp2">
+
+        Surface tint overlays at elevation are handled automatically
+        by MaterialDesignThemes when SurfaceTint color is configured.
+    -->
+
+    <!-- Shadow opacity references (for custom shadow effects) -->
+    <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                x:Key="ShadowOpacityHigh">0.30</sys:Double>
+    <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                x:Key="ShadowOpacityLow">0.15</sys:Double>
+
+</ResourceDictionary>

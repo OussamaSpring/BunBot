@@ -1,0 +1,62 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- =====================================================
+         SPACING TOKENS
+         Source: spacing from spacing_and_layout_tokens.txt
+    ====================================================== -->
+    <system:Double x:Key="SpacingXXXS">2</system:Double>
+    <system:Double x:Key="SpacingXXS">4</system:Double>
+    <system:Double x:Key="SpacingXS">8</system:Double>
+    <system:Double x:Key="SpacingSM">12</system:Double>
+    <system:Double x:Key="SpacingMD">16</system:Double>
+    <system:Double x:Key="SpacingLG">24</system:Double>
+    <system:Double x:Key="SpacingXL">32</system:Double>
+    <system:Double x:Key="SpacingXXL">40</system:Double>
+    <system:Double x:Key="SpacingXXXL">64</system:Double>
+
+    <!-- =====================================================
+         THICKNESS TOKENS (for Margin/Padding)
+    ====================================================== -->
+    <Thickness x:Key="PaddingXXS">4</Thickness>
+    <Thickness x:Key="PaddingXS">8</Thickness>
+    <Thickness x:Key="PaddingSM">12</Thickness>
+    <Thickness x:Key="PaddingMD">16</Thickness>
+    <Thickness x:Key="PaddingLG">24</Thickness>
+    <Thickness x:Key="PaddingXL">32</Thickness>
+
+    <Thickness x:Key="PaddingHorizontalMD">16,0,16,0</Thickness>
+    <Thickness x:Key="PaddingHorizontalLG">24,0,24,0</Thickness>
+    <Thickness x:Key="PaddingVerticalMD">0,16,0,16</Thickness>
+    <Thickness x:Key="PaddingVerticalLG">0,24,0,24</Thickness>
+
+    <!-- =====================================================
+         BORDER RADIUS TOKENS
+         Source: borderRadius from elevation_and_border_tokens.txt
+    ====================================================== -->
+    <CornerRadius x:Key="RadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="RadiusXS">4</CornerRadius>
+    <CornerRadius x:Key="RadiusSM">8</CornerRadius>
+    <CornerRadius x:Key="RadiusMD">12</CornerRadius>
+    <CornerRadius x:Key="RadiusLG">16</CornerRadius>
+    <CornerRadius x:Key="RadiusLGPlus">20</CornerRadius>
+    <CornerRadius x:Key="RadiusXL">28</CornerRadius>
+    <CornerRadius x:Key="RadiusXLPlus">32</CornerRadius>
+    <CornerRadius x:Key="RadiusXXL">48</CornerRadius>
+    <CornerRadius x:Key="RadiusFull">999</CornerRadius>
+
+    <!-- =====================================================
+         TOUCH TARGETS
+    ====================================================== -->
+    <system:Double x:Key="TouchMinSize">48</system:Double>
+
+    <!-- =====================================================
+         LAYOUT
+    ====================================================== -->
+    <system:Double x:Key="SidebarExpandedWidth">260</system:Double>
+    <system:Double x:Key="SidebarCollapsedWidth">56</system:Double>
+    <system:Double x:Key="TopBarHeight">56</system:Double>
+    <system:Double x:Key="InputBarHeight">56</system:Double>
+
+</ResourceDictionary>
