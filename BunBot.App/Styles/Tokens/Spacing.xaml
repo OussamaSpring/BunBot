@@ -44,7 +44,7 @@
     <CornerRadius x:Key="RadiusXL">28</CornerRadius>
     <CornerRadius x:Key="RadiusXLPlus">32</CornerRadius>
     <CornerRadius x:Key="RadiusXXL">48</CornerRadius>
-    <CornerRadius x:Key="RadiusFull">999</CornerRadius>
+    <CornerRadius x:Key="RadiusFull">50</CornerRadius>
 
     <!-- =====================================================
          TOUCH TARGETS

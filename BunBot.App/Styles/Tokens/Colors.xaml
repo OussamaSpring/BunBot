@@ -3,85 +3,129 @@
 
     <!-- =====================================================
          LIGHT THEME COLORS
-         Source: sys.light from color-tokens.txt
+         Source: sys.light
     ====================================================== -->
-    <Color x:Key="LightPrimary">#6750A4</Color>
+    <Color x:Key="LightPrimary">#8127CF</Color>
     <Color x:Key="LightOnPrimary">#FFFFFF</Color>
-    <Color x:Key="LightPrimaryContainer">#EADDFF</Color>
-    <Color x:Key="LightOnPrimaryContainer">#21005E</Color>
+    <Color x:Key="LightPrimaryContainer">#9C48EA</Color>
+    <Color x:Key="LightOnPrimaryContainer">#FFFBFF</Color>
 
-    <Color x:Key="LightSecondary">#625B71</Color>
+    <Color x:Key="LightSecondary">#734D97</Color>
     <Color x:Key="LightOnSecondary">#FFFFFF</Color>
-    <Color x:Key="LightSecondaryContainer">#E8DEF8</Color>
-    <Color x:Key="LightOnSecondaryContainer">#1D192B</Color>
+    <Color x:Key="LightSecondaryContainer">#D7ADFF</Color>
+    <Color x:Key="LightOnSecondaryContainer">#613C84</Color>
 
-    <Color x:Key="LightTertiary">#7D5260</Color>
+    <Color x:Key="LightTertiary">#AC1677</Color>
     <Color x:Key="LightOnTertiary">#FFFFFF</Color>
-    <Color x:Key="LightTertiaryContainer">#FFD8E4</Color>
-    <Color x:Key="LightOnTertiaryContainer">#31111D</Color>
+    <Color x:Key="LightTertiaryContainer">#CC3691</Color>
+    <Color x:Key="LightOnTertiaryContainer">#FFFBFF</Color>
 
-    <Color x:Key="LightError">#B3261E</Color>
+    <Color x:Key="LightError">#BA1A1A</Color>
     <Color x:Key="LightOnError">#FFFFFF</Color>
-    <Color x:Key="LightErrorContainer">#F9DEDC</Color>
-    <Color x:Key="LightOnErrorContainer">#410E0B</Color>
+    <Color x:Key="LightErrorContainer">#FFDAD6</Color>
+    <Color x:Key="LightOnErrorContainer">#93000A</Color>
 
-    <Color x:Key="LightBackground">#FFFBFE</Color>
-    <Color x:Key="LightOnBackground">#1C1B1F</Color>
-    <Color x:Key="LightSurface">#FFFBFE</Color>
-    <Color x:Key="LightOnSurface">#1C1B1F</Color>
-    <Color x:Key="LightSurfaceVariant">#E7E0EC</Color>
-    <Color x:Key="LightOnSurfaceVariant">#49454F</Color>
+    <Color x:Key="LightBackground">#FFF7FE</Color>
+    <Color x:Key="LightOnBackground">#1F1A23</Color>
+    <Color x:Key="LightSurface">#FFF7FE</Color>
+    <Color x:Key="LightOnSurface">#1F1A23</Color>
+    <Color x:Key="LightSurfaceVariant">#ECDEF2</Color>
+    <Color x:Key="LightOnSurfaceVariant">#4D4354</Color>
+    <Color x:Key="LightSurfaceTint">#842BD2</Color>
+    <Color x:Key="LightSurfaceDim">#E1D7E4</Color>
+    <Color x:Key="LightSurfaceBright">#FFF7FE</Color>
+    <Color x:Key="LightSurfaceContainerLowest">#FFFFFF</Color>
+    <Color x:Key="LightSurfaceContainerLow">#FBF0FE</Color>
+    <Color x:Key="LightSurfaceContainer">#F5EAF8</Color>
+    <Color x:Key="LightSurfaceContainerHigh">#F0E5F2</Color>
+    <Color x:Key="LightSurfaceContainerHighest">#EADFED</Color>
 
-    <Color x:Key="LightOutline">#79747E</Color>
-    <Color x:Key="LightOutlineVariant">#CAC4D0</Color>
+    <Color x:Key="LightOutline">#7E7385</Color>
+    <Color x:Key="LightOutlineVariant">#CFC2D6</Color>
     <Color x:Key="LightShadow">#000000</Color>
     <Color x:Key="LightScrim">#000000</Color>
 
-    <Color x:Key="LightInverseSurface">#313033</Color>
-    <Color x:Key="LightInverseOnSurface">#F4EFF4</Color>
-    <Color x:Key="LightInversePrimary">#D0BCFF</Color>
-    <Color x:Key="LightSurfaceTint">#6750A4</Color>
+    <Color x:Key="LightInverseSurface">#342E38</Color>
+    <Color x:Key="LightInverseOnSurface">#F8EDFB</Color>
+    <Color x:Key="LightInversePrimary">#DDB7FF</Color>
+
+    <Color x:Key="LightPrimaryFixed">#F0DBFF</Color>
+    <Color x:Key="LightOnPrimaryFixed">#2C0051</Color>
+    <Color x:Key="LightPrimaryFixedDim">#DDB7FF</Color>
+    <Color x:Key="LightOnPrimaryFixedVariant">#6900B3</Color>
+
+    <Color x:Key="LightSecondaryFixed">#F0DBFF</Color>
+    <Color x:Key="LightOnSecondaryFixed">#2C014F</Color>
+    <Color x:Key="LightSecondaryFixedDim">#DDB7FF</Color>
+    <Color x:Key="LightOnSecondaryFixedVariant">#5A357E</Color>
+
+    <Color x:Key="LightTertiaryFixed">#FFD8E8</Color>
+    <Color x:Key="LightOnTertiaryFixed">#3D0027</Color>
+    <Color x:Key="LightTertiaryFixedDim">#FFAFD4</Color>
+    <Color x:Key="LightOnTertiaryFixedVariant">#8A005E</Color>
 
     <!-- =====================================================
          DARK THEME COLORS
-         Source: sys.dark from color-tokens.txt
+         Source: sys.dark
     ====================================================== -->
-    <Color x:Key="DarkPrimary">#D0BCFF</Color>
-    <Color x:Key="DarkOnPrimary">#381E72</Color>
-    <Color x:Key="DarkPrimaryContainer">#4F378B</Color>
-    <Color x:Key="DarkOnPrimaryContainer">#EADDFF</Color>
+    <Color x:Key="DarkPrimary">#DDB7FF</Color>
+    <Color x:Key="DarkOnPrimary">#490080</Color>
+    <Color x:Key="DarkPrimaryContainer">#B76DFF</Color>
+    <Color x:Key="DarkOnPrimaryContainer">#260046</Color>
 
-    <Color x:Key="DarkSecondary">#CCC2DC</Color>
-    <Color x:Key="DarkOnSecondary">#332D41</Color>
-    <Color x:Key="DarkSecondaryContainer">#4A4458</Color>
-    <Color x:Key="DarkOnSecondaryContainer">#E8DEF8</Color>
+    <Color x:Key="DarkSecondary">#DDB7FF</Color>
+    <Color x:Key="DarkOnSecondary">#421D65</Color>
+    <Color x:Key="DarkSecondaryContainer">#5A357E</Color>
+    <Color x:Key="DarkOnSecondaryContainer">#CEA4F5</Color>
 
-    <Color x:Key="DarkTertiary">#EFB8C8</Color>
-    <Color x:Key="DarkOnTertiary">#492532</Color>
-    <Color x:Key="DarkTertiaryContainer">#633B48</Color>
-    <Color x:Key="DarkOnTertiaryContainer">#FFD8E4</Color>
+    <Color x:Key="DarkTertiary">#FFAFD4</Color>
+    <Color x:Key="DarkOnTertiary">#620041</Color>
+    <Color x:Key="DarkTertiaryContainer">#F055AF</Color>
+    <Color x:Key="DarkOnTertiaryContainer">#340021</Color>
 
-    <Color x:Key="DarkError">#F2B8B5</Color>
-    <Color x:Key="DarkOnError">#601410</Color>
-    <Color x:Key="DarkErrorContainer">#8C1D18</Color>
-    <Color x:Key="DarkOnErrorContainer">#F9DEDC</Color>
+    <Color x:Key="DarkError">#FFB4AB</Color>
+    <Color x:Key="DarkOnError">#690005</Color>
+    <Color x:Key="DarkErrorContainer">#93000A</Color>
+    <Color x:Key="DarkOnErrorContainer">#FFDAD6</Color>
 
-    <Color x:Key="DarkBackground">#1C1B1F</Color>
-    <Color x:Key="DarkOnBackground">#E6E1E5</Color>
-    <Color x:Key="DarkSurface">#1C1B1F</Color>
-    <Color x:Key="DarkOnSurface">#E6E1E5</Color>
-    <Color x:Key="DarkSurfaceVariant">#49454F</Color>
-    <Color x:Key="DarkOnSurfaceVariant">#CAC4D0</Color>
+    <Color x:Key="DarkBackground">#16111B</Color>
+    <Color x:Key="DarkOnBackground">#EADFED</Color>
+    <Color x:Key="DarkSurface">#16111B</Color>
+    <Color x:Key="DarkOnSurface">#EADFED</Color>
+    <Color x:Key="DarkSurfaceVariant">#4D4354</Color>
+    <Color x:Key="DarkOnSurfaceVariant">#CFC2D6</Color>
+    <Color x:Key="DarkSurfaceTint">#DDB7FF</Color>
+    <Color x:Key="DarkSurfaceDim">#16111B</Color>
+    <Color x:Key="DarkSurfaceBright">#3D3741</Color>
+    <Color x:Key="DarkSurfaceContainerLowest">#110C15</Color>
+    <Color x:Key="DarkSurfaceContainerLow">#1F1A23</Color>
+    <Color x:Key="DarkSurfaceContainer">#231E27</Color>
+    <Color x:Key="DarkSurfaceContainerHigh">#2E2832</Color>
+    <Color x:Key="DarkSurfaceContainerHighest">#39323D</Color>
 
-    <Color x:Key="DarkOutline">#938F99</Color>
-    <Color x:Key="DarkOutlineVariant">#49454F</Color>
+    <Color x:Key="DarkOutline">#988D9F</Color>
+    <Color x:Key="DarkOutlineVariant">#4D4354</Color>
     <Color x:Key="DarkShadow">#000000</Color>
     <Color x:Key="DarkScrim">#000000</Color>
 
-    <Color x:Key="DarkInverseSurface">#E6E1E5</Color>
-    <Color x:Key="DarkInverseOnSurface">#313033</Color>
-    <Color x:Key="DarkInversePrimary">#6750A4</Color>
-    <Color x:Key="DarkSurfaceTint">#D0BCFF</Color>
+    <Color x:Key="DarkInverseSurface">#EADFED</Color>
+    <Color x:Key="DarkInverseOnSurface">#342E38</Color>
+    <Color x:Key="DarkInversePrimary">#842BD2</Color>
+
+    <Color x:Key="DarkPrimaryFixed">#F0DBFF</Color>
+    <Color x:Key="DarkOnPrimaryFixed">#2C0051</Color>
+    <Color x:Key="DarkPrimaryFixedDim">#DDB7FF</Color>
+    <Color x:Key="DarkOnPrimaryFixedVariant">#6900B3</Color>
+
+    <Color x:Key="DarkSecondaryFixed">#F0DBFF</Color>
+    <Color x:Key="DarkOnSecondaryFixed">#2C014F</Color>
+    <Color x:Key="DarkSecondaryFixedDim">#DDB7FF</Color>
+    <Color x:Key="DarkOnSecondaryFixedVariant">#5A357E</Color>
+
+    <Color x:Key="DarkTertiaryFixed">#FFD8E8</Color>
+    <Color x:Key="DarkOnTertiaryFixed">#3D0027</Color>
+    <Color x:Key="DarkTertiaryFixedDim">#FFAFD4</Color>
+    <Color x:Key="DarkOnTertiaryFixedVariant">#8A005E</Color>
 
     <!-- =====================================================
          SPECIAL / BRAND COLORS
@@ -124,13 +168,17 @@
     <SolidColorBrush x:Key="SecondaryBrush"          Color="{StaticResource LightSecondary}"/>
     <SolidColorBrush x:Key="OnSecondaryBrush"        Color="{StaticResource LightOnSecondary}"/>
     <SolidColorBrush x:Key="SecondaryContainerBrush" Color="{StaticResource LightSecondaryContainer}"/>
+    <SolidColorBrush x:Key="OnSecondaryContainerBrush" Color="{StaticResource LightOnSecondaryContainer}"/>
                                                      
     <SolidColorBrush x:Key="TertiaryBrush"           Color="{StaticResource LightTertiary}"/>
+    <SolidColorBrush x:Key="OnTertiaryBrush"         Color="{StaticResource LightOnTertiary}"/>
     <SolidColorBrush x:Key="TertiaryContainerBrush"  Color="{StaticResource LightTertiaryContainer}"/>
+    <SolidColorBrush x:Key="OnTertiaryContainerBrush" Color="{StaticResource LightOnTertiaryContainer}"/>
                                                      
     <SolidColorBrush x:Key="ErrorBrush"              Color="{StaticResource LightError}"/>
     <SolidColorBrush x:Key="OnErrorBrush"            Color="{StaticResource LightOnError}"/>
     <SolidColorBrush x:Key="ErrorContainerBrush"     Color="{StaticResource LightErrorContainer}"/>
+    <SolidColorBrush x:Key="OnErrorContainerBrush"   Color="{StaticResource LightOnErrorContainer}"/>
                                                      
     <SolidColorBrush x:Key="BackgroundBrush"         Color="{StaticResource LightBackground}"/>
     <SolidColorBrush x:Key="OnBackgroundBrush"       Color="{StaticResource LightOnBackground}"/>
@@ -138,15 +186,35 @@
     <SolidColorBrush x:Key="OnSurfaceBrush"          Color="{StaticResource LightOnSurface}"/>
     <SolidColorBrush x:Key="SurfaceVariantBrush"     Color="{StaticResource LightSurfaceVariant}"/>
     <SolidColorBrush x:Key="OnSurfaceVariantBrush"   Color="{StaticResource LightOnSurfaceVariant}"/>
-                                                     
+    <SolidColorBrush x:Key="SurfaceTintBrush"        Color="{StaticResource LightSurfaceTint}"/>
+    <SolidColorBrush x:Key="SurfaceDimBrush"         Color="{StaticResource LightSurfaceDim}"/>
+    <SolidColorBrush x:Key="SurfaceBrightBrush"      Color="{StaticResource LightSurfaceBright}"/>
+    <SolidColorBrush x:Key="SurfaceContainerLowestBrush" Color="{StaticResource LightSurfaceContainerLowest}"/>
+    <SolidColorBrush x:Key="SurfaceContainerLowBrush"    Color="{StaticResource LightSurfaceContainerLow}"/>
+    <SolidColorBrush x:Key="SurfaceContainerBrush"       Color="{StaticResource LightSurfaceContainer}"/>
+    <SolidColorBrush x:Key="SurfaceContainerHighBrush"   Color="{StaticResource LightSurfaceContainerHigh}"/>
+    <SolidColorBrush x:Key="SurfaceContainerHighestBrush" Color="{StaticResource LightSurfaceContainerHighest}"/>
+                                                        
     <SolidColorBrush x:Key="OutlineBrush"            Color="{StaticResource LightOutline}"/>
     <SolidColorBrush x:Key="OutlineVariantBrush"     Color="{StaticResource LightOutlineVariant}"/>
                                                      
     <SolidColorBrush x:Key="InverseSurfaceBrush"     Color="{StaticResource LightInverseSurface}"/>
     <SolidColorBrush x:Key="InverseOnSurfaceBrush"   Color="{StaticResource LightInverseOnSurface}"/>
     <SolidColorBrush x:Key="InversePrimaryBrush"     Color="{StaticResource LightInversePrimary}"/>
-                                                     
-    <!--<SolidColorBrush x:Key="BrandBrush"              Color="{StaticResource Brand}"/>
-    <SolidColorBrush x:Key="OnBrandBrush"            Color="{StaticResource BrandOnBrand}"/>-->
 
+    <SolidColorBrush x:Key="PrimaryFixedBrush"        Color="{StaticResource LightPrimaryFixed}"/>
+    <SolidColorBrush x:Key="OnPrimaryFixedBrush"      Color="{StaticResource LightOnPrimaryFixed}"/>
+    <SolidColorBrush x:Key="PrimaryFixedDimBrush"     Color="{StaticResource LightPrimaryFixedDim}"/>
+    <SolidColorBrush x:Key="OnPrimaryFixedVariantBrush" Color="{StaticResource LightOnPrimaryFixedVariant}"/>
+
+    <SolidColorBrush x:Key="SecondaryFixedBrush"      Color="{StaticResource LightSecondaryFixed}"/>
+    <SolidColorBrush x:Key="OnSecondaryFixedBrush"    Color="{StaticResource LightOnSecondaryFixed}"/>
+    <SolidColorBrush x:Key="SecondaryFixedDimBrush"   Color="{StaticResource LightSecondaryFixedDim}"/>
+    <SolidColorBrush x:Key="OnSecondaryFixedVariantBrush" Color="{StaticResource LightOnSecondaryFixedVariant}"/>
+
+    <SolidColorBrush x:Key="TertiaryFixedBrush"       Color="{StaticResource LightTertiaryFixed}"/>
+    <SolidColorBrush x:Key="OnTertiaryFixedBrush"     Color="{StaticResource LightOnTertiaryFixed}"/>
+    <SolidColorBrush x:Key="TertiaryFixedDimBrush"    Color="{StaticResource LightTertiaryFixedDim}"/>
+    <SolidColorBrush x:Key="OnTertiaryFixedVariantBrush" Color="{StaticResource LightOnTertiaryFixedVariant}"/>
+    
 </ResourceDictionary>
