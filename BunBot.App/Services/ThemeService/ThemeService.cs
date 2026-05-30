@@ -65,22 +65,46 @@ public class ThemeService
         Swap("SecondaryBrush", "Secondary");
         Swap("OnSecondaryBrush", "OnSecondary");
         Swap("SecondaryContainerBrush", "SecondaryContainer");
+        Swap("OnSecondaryContainerBrush", "OnSecondaryContainer");
         Swap("TertiaryBrush", "Tertiary");
+        Swap("OnTertiaryBrush", "OnTertiary");
         Swap("TertiaryContainerBrush", "TertiaryContainer");
+        Swap("OnTertiaryContainerBrush", "OnTertiaryContainer");
         Swap("ErrorBrush", "Error");
         Swap("OnErrorBrush", "OnError");
         Swap("ErrorContainerBrush", "ErrorContainer");
+        Swap("OnErrorContainerBrush", "OnErrorContainer");
         Swap("BackgroundBrush", "Background");
         Swap("OnBackgroundBrush", "OnBackground");
         Swap("SurfaceBrush", "Surface");
         Swap("OnSurfaceBrush", "OnSurface");
         Swap("SurfaceVariantBrush", "SurfaceVariant");
         Swap("OnSurfaceVariantBrush", "OnSurfaceVariant");
+        Swap("SurfaceTintBrush", "SurfaceTint");
+        Swap("SurfaceDimBrush", "SurfaceDim");
+        Swap("SurfaceBrightBrush", "SurfaceBright");
+        Swap("SurfaceContainerLowestBrush", "SurfaceContainerLowest");
+        Swap("SurfaceContainerLowBrush", "SurfaceContainerLow");
+        Swap("SurfaceContainerBrush", "SurfaceContainer");
+        Swap("SurfaceContainerHighBrush", "SurfaceContainerHigh");
+        Swap("SurfaceContainerHighestBrush", "SurfaceContainerHighest");
         Swap("OutlineBrush", "Outline");
         Swap("OutlineVariantBrush", "OutlineVariant");
         Swap("InverseSurfaceBrush", "InverseSurface");
         Swap("InverseOnSurfaceBrush", "InverseOnSurface");
         Swap("InversePrimaryBrush", "InversePrimary");
+        Swap("PrimaryFixedBrush", "PrimaryFixed");
+        Swap("OnPrimaryFixedBrush", "OnPrimaryFixed");
+        Swap("PrimaryFixedDimBrush", "PrimaryFixedDim");
+        Swap("OnPrimaryFixedVariantBrush", "OnPrimaryFixedVariant");
+        Swap("SecondaryFixedBrush", "SecondaryFixed");
+        Swap("OnSecondaryFixedBrush", "OnSecondaryFixed");
+        Swap("SecondaryFixedDimBrush", "SecondaryFixedDim");
+        Swap("OnSecondaryFixedVariantBrush", "OnSecondaryFixedVariant");
+        Swap("TertiaryFixedBrush", "TertiaryFixed");
+        Swap("OnTertiaryFixedBrush", "OnTertiaryFixed");
+        Swap("TertiaryFixedDimBrush", "TertiaryFixedDim");
+        Swap("OnTertiaryFixedVariantBrush", "OnTertiaryFixedVariant");
     }
 
     private static bool IsSystemDark()

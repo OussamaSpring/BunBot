@@ -4,17 +4,14 @@
 
     <!-- =====================================================
          FONT FAMILIES
-         Source: font.family from typography_tokens.txt
-         Add "Be Vietnam Pro" and "Roboto Serif" via Assets/Fonts
-         or install them as system fonts
+         Source: font.family from typography_tokens.json
+         Add "Be Vietnam Pro" via Assets/Fonts
     ====================================================== -->
     <FontFamily x:Key="FontPrimary">pack://application:,,,/Assets/Fonts/#Be Vietnam Pro</FontFamily>
-    <!--<FontFamily x:Key="FontSecondary">pack://application:,,,/Assets/Fonts/#Roboto Serif</FontFamily>
-    <FontFamily x:Key="FontMonospace">pack://application:,,,/Assets/Fonts/#Roboto Mono</FontFamily>-->
 
     <!-- =====================================================
          FONT SIZES
-         Source: font.size from typography_tokens.txt
+         Source: font.size from typography_tokens.json
     ====================================================== -->
     <system:Double x:Key="FontSize11">11</system:Double>
     <system:Double x:Key="FontSize12">12</system:Double>
@@ -39,7 +36,7 @@
 
     <!-- =====================================================
          TYPESCALE TEXT STYLES
-         Source: md.sys.typescale from typography_tokens.txt
+         Source: md.sys.typescale from typography_tokens.json
          Usage: <TextBlock Style="{StaticResource DisplayLarge}"/>
     ====================================================== -->
 
