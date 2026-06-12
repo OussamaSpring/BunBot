@@ -54,9 +54,21 @@ public class ThemeService
         var res = Application.Current.Resources;
         var prefix = isDark ? "Dark" : "Light";
 
-        void Swap(string semanticKey, string tokenKey) =>
-            ((SolidColorBrush)res[semanticKey]).Color =
-                (Color)res[$"{prefix}{tokenKey}"];
+        void Swap(string semanticKey, string tokenKey)
+        {
+            var color = (Color)res[$"{prefix}{tokenKey}"];
+            var existingBrush = res[semanticKey] as SolidColorBrush;
+            if (existingBrush is not null && !existingBrush.IsFrozen)
+            {
+                existingBrush.Color = color;
+            }
+            else
+            {
+                var brush = new SolidColorBrush(color);
+                brush.Freeze();
+                res[semanticKey] = brush;
+            }
+        }
 
         Swap("PrimaryBrush", "Primary");
         Swap("OnPrimaryBrush", "OnPrimary");

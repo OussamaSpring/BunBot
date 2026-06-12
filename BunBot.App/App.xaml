@@ -13,6 +13,7 @@
                     PrimaryColor="DeepPurple"
                     SecondaryColor="DeepPurple"/>
 
+                
                 <!-- 2. MD3 component styles -->
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml"/>
 

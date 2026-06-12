@@ -3,20 +3,44 @@
                     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
 
     <!-- Font override via implicit style -->
-    <Style TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}"/>
-        <Setter Property="Foreground" Value="{DynamicResource OnBackgroundBrush}"/>
+    <!--<Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource FontPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+    </Style>-->
+
+    <!--<Style TargetType="Button">
+        <Setter Property="FontFamily" Value="{DynamicResource FontPrimary}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
     </Style>
 
-    <Style TargetType="Button">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}"/>
+    <Style x:Key="MaterialDesignRaisedButtonBase"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignRaisedButtonBase}">
+        <Setter Property="FontFamily" Value="{DynamicResource FontPrimary}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignOutlinedButtonBase"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignOutlinedButtonBase}">
+        <Setter Property="FontFamily" Value="{DynamicResource FontPrimary}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignFlatButtonBase"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignFlatButtonBase}">
+        <Setter Property="FontFamily" Value="{DynamicResource FontPrimary}"/>
         <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
         <Setter Property="FontWeight" Value="Medium"/>
     </Style>
 
     <Style x:Key="PrimaryButtonStyle"
            TargetType="Button"
-           BasedOn="{StaticResource MaterialDesignRaisedButton}">
+           BasedOn="{StaticResource MaterialDesignRaisedButtonBase}">
         <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="50"/>
         <Setter Property="Foreground"      Value="{DynamicResource OnPrimaryBrush}"/>
         <Setter Property="Background"      Value="{DynamicResource PrimaryGradientBrush}"/>
@@ -40,7 +64,7 @@
 
     <Style x:Key="OutlineButtonStyle"
            TargetType="Button"
-           BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+           BasedOn="{StaticResource MaterialDesignOutlinedButtonBase}">
         <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="50"/>
         <Setter Property="BorderBrush"     Value="{DynamicResource OutlineVariantBrush}"/>
         <Setter Property="Foreground"      Value="{DynamicResource OnSurfaceBrush}"/>
@@ -49,8 +73,48 @@
 
     <Style x:Key="DestructiveButtonStyle"
            TargetType="Button"
-           BasedOn="{StaticResource MaterialDesignFlatButton}">
+           BasedOn="{StaticResource MaterialDesignFlatButtonBase}">
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignIconButton"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignIconButton}">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp0"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignToolButton"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignToolButton}">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp0"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignToolForegroundButton"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignToolForegroundButton}">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp0"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignFloatingActionButton"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignFloatingActionButton}">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource PrimaryGradientBrush}"/>
+        <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp3"/>
+    </Style>
+
+    <Style x:Key="MaterialDesignFloatingActionMiniButton"
+           TargetType="Button"
+           BasedOn="{StaticResource MaterialDesignFloatingActionMiniButton}">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource PrimaryGradientBrush}"/>
+        <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp2"/>
     </Style>
 
     <Style x:Key="SurfaceCardStyle"
@@ -59,6 +123,6 @@
         <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp1"/>
         <Setter Property="UniformCornerRadius"                      Value="12"/>
         <Setter Property="Padding"                                  Value="{DynamicResource PaddingMD}"/>
-    </Style>
+    </Style>-->
 
 </ResourceDictionary>
