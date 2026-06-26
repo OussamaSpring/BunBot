@@ -1,5 +1,4 @@
 ﻿using BunBot.Data.Repositories.Interfaces;
-using MaterialDesignThemes.Wpf;
 using System.Windows;
 using System.Windows.Media;
 
@@ -8,7 +7,6 @@ namespace BunBot.App.Services;
 public class ThemeService
 {
     private readonly ISettingsRepository _settingsRepository;
-    private readonly PaletteHelper _paletteHelper = new();
 
     public ThemeService(ISettingsRepository settingsRepository)
     {
@@ -30,18 +28,6 @@ public class ThemeService
             _ => IsSystemDark()
         };
 
-        // Tell MaterialDesign to switch base theme
-        var mdTheme = _paletteHelper.GetTheme();
-        mdTheme.SetBaseTheme(isDark ? BaseTheme.Dark : BaseTheme.Light);
-
-        // Primary color from your tokens
-        var primary = isDark
-            ? (Color)Application.Current.Resources["DarkPrimary"]
-            : (Color)Application.Current.Resources["LightPrimary"];
-
-        mdTheme.SetPrimaryColor(primary);
-        mdTheme.SetSecondaryColor(primary);
-        _paletteHelper.SetTheme(mdTheme);
 
         // Swap your semantic brushes
         SwapSemanticBrushes(isDark);
