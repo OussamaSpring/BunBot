@@ -1,0 +1,288 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:BunBot.App.Controls">
+
+    <!--
+    =====================================================
+     ICON BUTTONS — Material Design 3
+     Target type : controls:RippleButton
+     (same control, icon-only usage — no Text set)
+
+     Filled Round Icon Button:
+       Size           48×48
+       Icon           24×24  (Viewbox)
+       Background     PrimaryGradientBrush
+       Foreground     OnPrimaryBrush
+       CornerRadius   100  (fully circular)
+       FocusRing CR   102
+
+     Standard Round Icon Button:
+       Size           48×48
+       Icon           24×24
+       Background     Transparent
+       Foreground     OnSurfaceVariantBrush
+       CornerRadius   100
+       FocusRing CR   102
+
+     Both share RippleButtonIconTemplate below which
+     is identical to the standard template but sizes
+     the button to 48×48 and the icon to 24×24.
+    =====================================================
+    -->
+
+
+    <!-- ═══════════════════════════════════════════════
+         ICON BUTTON CONTROL TEMPLATE
+         Same structure as RippleButtonTemplate but:
+           - Fixed 48×48 outer size
+           - No label, no icon gap
+           - Icon Viewbox is 24×24
+    ═══════════════════════════════════════════════════ -->
+    <ControlTemplate x:Key="RippleIconButtonTemplate"
+                     TargetType="{x:Type controls:RippleButton}">
+        <Grid Width="48" Height="48" SnapsToDevicePixels="True">
+
+            <!-- Focus ring -->
+            <Border x:Name="PART_FocusRing"
+                    Opacity="0"
+                    Background="Transparent"
+                    BorderBrush="{StaticResource SecondaryBrush}"
+                    BorderThickness="3"
+                    CornerRadius="{Binding Path=(controls:ButtonProperties.FocusRingCornerRadius),
+                                          RelativeSource={RelativeSource TemplatedParent}}"
+                    IsHitTestVisible="False"
+                    Margin="-5"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Border.RenderTransform>
+            </Border>
+
+            <!-- Button surface -->
+            <Border x:Name="PART_Surface"
+                    Width="48" Height="48"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{Binding Path=(controls:ButtonProperties.CornerRadius),
+                                          RelativeSource={RelativeSource TemplatedParent}}"
+                    ClipToBounds="True">
+                <Grid>
+
+                    <!-- State layer -->
+                    <Border x:Name="PART_StateLayer"
+                            Background="{Binding Path=(controls:ButtonProperties.StateLayerBrush),
+                                                 RelativeSource={RelativeSource TemplatedParent}}"
+                            CornerRadius="{Binding Path=(controls:ButtonProperties.CornerRadius),
+                                                   RelativeSource={RelativeSource TemplatedParent}}"
+                            Opacity="0"
+                            IsHitTestVisible="False"/>
+
+                    <!-- Ripple -->
+                    <Grid x:Name="PART_RippleContainer" ClipToBounds="True">
+                        <Ellipse x:Name="PART_RippleEllipse"
+                                 Fill="{Binding Path=(controls:ButtonProperties.RippleBrush),
+                                               RelativeSource={RelativeSource TemplatedParent}}"
+                                 Opacity="0"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Top"
+                                 IsHitTestVisible="False"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform ScaleX="0" ScaleY="0"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Grid>
+
+                    <!-- Icon centered, 24×24 -->
+                    <Viewbox Width="24" Height="24"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center">
+                        <Path Data="{TemplateBinding IconData}"
+                              Fill="{TemplateBinding Foreground}"
+                              Stretch="Uniform"/>
+                    </Viewbox>
+
+                </Grid>
+            </Border>
+        </Grid>
+
+        <ControlTemplate.Triggers>
+
+            <!-- HOVER in -->
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_StateLayer"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="1"
+                                                      KeySpline="0.2,0,0,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_StateLayer"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="1"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="0"
+                                                      KeySpline="0.3,0,1,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+
+            <!-- KEYBOARD FOCUS in -->
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_StateLayer"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="1"
+                                                      KeySpline="0.2,0,0,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_FocusRing"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="1"
+                                                      KeySpline="0,0,0,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_FocusRing"
+                                Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0.92"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="1"
+                                                      KeySpline="0,0,0,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_FocusRing"
+                                Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0.92"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="1"
+                                                      KeySpline="0,0,0,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_StateLayer"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="1"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="0"
+                                                      KeySpline="0.3,0,1,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_FocusRing"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="1"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="0"
+                                                      KeySpline="0.3,0,1,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+
+            <!-- DISABLED -->
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Surface"
+                        Property="Background"
+                        Value="{StaticResource SurfaceBrush}"/>
+                <Setter TargetName="PART_Surface"
+                        Property="Opacity"
+                        Value="0.10"/>
+                <Setter Property="Foreground"
+                        Value="{StaticResource OnSurfaceBrush}"/>
+                <Setter TargetName="PART_StateLayer"
+                        Property="Opacity"
+                        Value="0"/>
+            </Trigger>
+
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+
+    <!-- ═══════════════════════════════════════════════
+    ██████  FILLED ROUND ICON BUTTON
+    Background : PrimaryGradientBrush
+    Foreground : OnPrimaryBrush
+    Radius     : 100
+    ═══════════════════════════════════════════════════ -->
+    <Style x:Key="FilledRoundIconButton"
+           TargetType="{x:Type controls:RippleButton}">
+        <Setter Property="Width"              Value="48"/>
+        <Setter Property="Height"             Value="48"/>
+        <Setter Property="Cursor"             Value="Hand"/>
+        <Setter Property="Background"         Value="{StaticResource PrimaryGradientBrush}"/>
+        <Setter Property="Foreground"         Value="{StaticResource OnPrimaryBrush}"/>
+        <Setter Property="BorderThickness"    Value="0"/>
+        <Setter Property="FocusVisualStyle"   Value="{x:Null}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="controls:ButtonProperties.CornerRadius">
+            <Setter.Value>
+                <CornerRadius>100</CornerRadius>
+            </Setter.Value>
+        </Setter>
+
+        <Setter Property="controls:ButtonProperties.StateLayerBrush"
+                Value="{StaticResource OnPrimaryBrush}"/>
+        <Setter Property="controls:ButtonProperties.RippleBrush"
+                Value="{StaticResource OnPrimaryBrush}"/>
+        <Setter Property="Template" Value="{StaticResource RippleIconButtonTemplate}"/>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+
+    <!-- ═══════════════════════════════════════════════
+    ██████  STANDARD ROUND ICON BUTTON
+    Background : Transparent
+    Foreground : OnSurfaceVariantBrush
+    Radius     : 100
+    ═══════════════════════════════════════════════════ -->
+    <Style x:Key="StandardRoundIconButton"
+           TargetType="{x:Type controls:RippleButton}">
+        <Setter Property="Width"              Value="48"/>
+        <Setter Property="Height"             Value="48"/>
+        <Setter Property="Cursor"             Value="Hand"/>
+        <Setter Property="Background"         Value="Transparent"/>
+        <Setter Property="Foreground"         Value="{StaticResource OnSurfaceVariantBrush}"/>
+        <Setter Property="BorderThickness"    Value="0"/>
+        <Setter Property="FocusVisualStyle"   Value="{x:Null}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="controls:ButtonProperties.CornerRadius">
+            <Setter.Value>
+                <CornerRadius>100</CornerRadius>
+            </Setter.Value>
+        </Setter>
+
+        <Setter Property="controls:ButtonProperties.StateLayerBrush"
+                Value="{StaticResource OnSurfaceVariantBrush}"/>
+        <Setter Property="controls:ButtonProperties.RippleBrush"
+                Value="{StaticResource OnSurfaceVariantBrush}"/>
+        <Setter Property="Template" Value="{StaticResource RippleIconButtonTemplate}"/>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource OnSurfaceBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

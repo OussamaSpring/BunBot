@@ -4,27 +4,50 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:controls="clr-namespace:BunBot.App.Controls"
         mc:Ignorable="d"
         Title="MainWindow" Height="800" Width="1200">
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
 
-        <Button Content="Buttons" Style="{StaticResource MaterialDesignFlatButton}"
-                Width="100" Height="40"
-                Click="showButtons_Click"/>
+        <!-- Filled button with icon -->
+        <controls:RippleButton Style="{DynamicResource FilledSquareButton}"
+                       Text="Send"
+                       Grid.Row="0" Grid.Column="0" Height="40px" Width="100px"
+                       />
 
+        <controls:RippleButton Style="{DynamicResource OutlinedSquareButton}"
+                       Text="Send"
+                       Grid.Row="0" Grid.Column="1" Height="40px" Width="100px"
+                       />
+
+        <controls:RippleButton Style="{DynamicResource TextSquareButton}"
+                       Text="Send"
+                       Grid.Row="0" Grid.Column="2" Height="40px" Width="100px"
+                       />
+
+        <controls:RippleButton Style="{DynamicResource TonalRoundButton}"
+                       Text="Send"
+                       Grid.Row="1" Grid.Column="0" Height="40px" Width="100px"
+                       />
+
+
+        <controls:RippleButton Style="{DynamicResource OutlinedRoundButton}"
+                       Text="Send"
+                       Grid.Row="1" Grid.Column="1" Height="40px" Width="200px"
+                       />
 
     </Grid>
 </Window>
