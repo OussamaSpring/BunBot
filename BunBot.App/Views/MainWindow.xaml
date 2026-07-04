@@ -49,5 +49,10 @@
                        Grid.Row="1" Grid.Column="1" Height="40px" Width="200px"
                        />
 
+        <controls:RippleButton Style="{DynamicResource FilledRoundIconButton}"
+                       PackIconKind="Send"
+                       Grid.Row="1" Grid.Column="2"
+                       />
+
     </Grid>
 </Window>

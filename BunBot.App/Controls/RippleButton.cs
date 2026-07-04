@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using MaterialDesignThemes.Wpf;
 
 namespace BunBot.App.Controls
 {
@@ -70,6 +71,15 @@ namespace BunBot.App.Controls
             set => SetValue(IconVisibilityProperty, value);
         }
 
+        public static readonly DependencyProperty PackIconKindProperty =
+            DependencyProperty.Register(nameof(PackIconKind), typeof(PackIconKind),
+                typeof(RippleButton), new PropertyMetadata(PackIconKind.HelpCircle));
+
+        public PackIconKind PackIconKind
+        {
+            get => (PackIconKind)GetValue(PackIconKindProperty);
+            set => SetValue(PackIconKindProperty, value);
+        }
 
         // ──────────────────────────────────────────────
         //  Template parts
@@ -114,15 +124,19 @@ namespace BunBot.App.Controls
         }
 
         // ──────────────────────────────────────────────
-        //  IconData changed — auto-toggle IconVisibility
+        //  IconData/PackIconKind changed — auto-toggle IconVisibility
         // ──────────────────────────────────────────────
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
 
-            if (e.Property == IconDataProperty)
+            if (e.Property == IconDataProperty || e.Property == PackIconKindProperty)
             {
-                IconVisibility = (e.NewValue is Geometry)
+                // Show icon if either IconData (SVG) or PackIconKind is set
+                bool hasIconData = IconData is Geometry;
+                bool hasPackIcon = PackIconKind != PackIconKind.HelpCircle || PackIconKind != (PackIconKind)GetValue(PackIconKindProperty);
+
+                IconVisibility = (hasIconData || hasPackIcon)
                     ? Visibility.Visible
                     : Visibility.Collapsed;
             }
