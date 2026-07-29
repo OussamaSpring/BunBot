@@ -1,0 +1,101 @@
+﻿<UserControl x:Class="BunBot.App.Views.UserControls.ChatInputBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:BunBot.App.Controls"
+             x:Name="Root">
+
+
+    <Border x:Name="Surface"
+            Background="{DynamicResource SurfaceContainerBrush}"
+            BorderBrush="{DynamicResource OutlineVariantBrush}"
+            BorderThickness="0.5"
+            CornerRadius="24"
+            Padding="8,4,8,4"
+            >
+
+        <Grid PreviewKeyDown="TextBox_PreviewKeyDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto"/>
+                <RowDefinition Height="auto"/>
+            </Grid.RowDefinitions>
+            
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto" />
+            </Grid.ColumnDefinitions>
+
+
+            <!-- Attachment -->
+ 
+            <controls:RippleButton 
+                               x:Name="AttachButton"
+                               Style="{DynamicResource StandardRoundIconButton}"
+                               PackIconKind="AttachFile"
+                               Margin="0,0,8,0"
+                               Grid.Column = "0"
+                               Grid.Row="1"
+                               VerticalAlignment="Bottom"
+                               Command="{Binding AttachmentCommand, ElementName=Root}"
+
+                               />
+
+            <!-- Text Area -->
+            <Grid
+                x:Name="TextContainer"
+                Grid.Column="1"
+                Grid.Row="1"
+                >
+
+                <!-- Placeholder -->
+
+                <TextBlock
+                    x:Name="PlaceholderText"
+                    Margin="0,10"
+                    VerticalAlignment="Top"
+                    IsHitTestVisible="False"
+                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                    Opacity="0.5"
+                    FontSize="{StaticResource FontSize16}"
+                    FontFamily="{StaticResource FontPrimary}"
+                    Text="Ask anything..." />
+
+                <!-- TextBox -->
+
+                <TextBox
+                    x:Name="TextBox"
+                    FontSize="{StaticResource FontSize16}"
+                    FontFamily="{StaticResource FontPrimary}"
+                    Background="Transparent"
+                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                    BorderThickness="0"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Hidden"
+                    HorizontalScrollBarVisibility="Disabled"
+                    Padding="0,10"
+                    TextChanged="TextBox_TextChanged"
+                    Text=""
+                    />
+
+
+            </Grid>
+            
+            <!-- Send -->
+
+            <controls:RippleButton
+                x:Name="SendButton"
+                Style="{DynamicResource FilledRoundIconButton}"
+                PackIconKind="ArrowUp"
+                Margin="8,0,0,0"
+                Grid.Row="1"
+                Grid.Column = "2"
+                VerticalAlignment="Bottom"
+                Command="{Binding SendCommand, ElementName=Root}"
+                />
+
+        </Grid>
+
+
+    </Border>
+</UserControl>

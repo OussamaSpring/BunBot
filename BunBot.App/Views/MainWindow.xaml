@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:controls="clr-namespace:BunBot.App.Controls"
+        xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
         mc:Ignorable="d"
         Title="MainWindow" Height="800" Width="1200">
 
@@ -12,7 +13,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
         
         <Grid.ColumnDefinitions>
@@ -24,8 +25,9 @@
 
         <!-- Filled button with icon -->
         <controls:RippleButton Style="{DynamicResource FilledSquareButton}"
-                       Text="Send"
-                       Grid.Row="0" Grid.Column="0" Height="40px" Width="100px"
+                       PackIconKind="Abacus"
+                       Text="Add new chat"
+                       Grid.Row="0" Grid.Column="0" Height="40px" Width="200px"
                        />
 
         <controls:RippleButton Style="{DynamicResource OutlinedSquareButton}"
@@ -50,9 +52,16 @@
                        />
 
         <controls:RippleButton Style="{DynamicResource FilledRoundIconButton}"
-                       PackIconKind="Send"
+                       PackIconKind="ArrowUp"
                        Grid.Row="1" Grid.Column="2"
                        />
+
+        <controls:RippleButton Style="{DynamicResource StandardRoundIconButton}"
+                       PackIconKind="ChatDeleteOutline"
+                       Grid.Row="2" Grid.Column="0"
+                       />
+
+        <uc:ChatInputBar Grid.Row="2" Grid.Column="1"/>
 
     </Grid>
 </Window>
