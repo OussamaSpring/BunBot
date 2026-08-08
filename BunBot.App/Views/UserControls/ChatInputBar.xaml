@@ -9,8 +9,8 @@
             Background="{DynamicResource SurfaceContainerBrush}"
             BorderBrush="{DynamicResource OutlineVariantBrush}"
             BorderThickness="0.5"
-            CornerRadius="24"
-            Padding="8,4,8,4"
+            CornerRadius="26"
+            Padding="8,8,8,8"
             >
 
         <Grid PreviewKeyDown="TextBox_PreviewKeyDown">

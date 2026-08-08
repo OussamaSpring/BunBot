@@ -9,6 +9,7 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="800" Width="1200">
 
+    
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -23,12 +24,6 @@
         </Grid.ColumnDefinitions>
 
 
-        <!-- Filled button with icon -->
-        <controls:RippleButton Style="{DynamicResource FilledSquareButton}"
-                       PackIconKind="Abacus"
-                       Text="Add new chat"
-                       Grid.Row="0" Grid.Column="0" Height="40px" Width="200px"
-                       />
 
         <controls:RippleButton Style="{DynamicResource OutlinedSquareButton}"
                        Text="Send"
@@ -62,6 +57,8 @@
                        />
 
         <uc:ChatInputBar Grid.Row="2" Grid.Column="1"/>
+
+        <uc:ModelSelectorDropdown Grid.Row="2" Grid.Column="2" Height="auto" Width="auto"/>
 
     </Grid>
 </Window>

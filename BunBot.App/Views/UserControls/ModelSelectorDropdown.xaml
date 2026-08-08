@@ -1,0 +1,143 @@
+﻿<UserControl x:Class="BunBot.App.Views.UserControls.ModelSelectorDropdown"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:BunBot.App.Views.UserControls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+
+        <!-- ── List item style ── -->
+        <Style x:Key="ModelItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding"         Value="16,12"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="24"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Name + size -->
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}"
+                                               FontFamily="{StaticResource FontPrimary}"
+                                               FontSize="{StaticResource FontSize16}"
+                                               Foreground="{DynamicResource OnSurfaceBrush}"/>
+                                    <TextBlock Text="{Binding Size}"
+                                               FontFamily="{StaticResource FontPrimary}"
+                                               FontSize="{StaticResource FontSize12}"
+                                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+
+                                <!-- Radio indicator -->
+                                <Grid Grid.Column="1"
+                                      Width="24" Height="24"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center">
+                                    <!-- Outer ring -->
+                                    <Ellipse Width="20" Height="20"
+                                             Stroke="{DynamicResource OnSurfaceVariantBrush}"
+                                             StrokeThickness="2"
+                                             Fill="Transparent"/>
+                                    <!-- Inner dot — selected only -->
+                                    <Ellipse x:Name="InnerDot"
+                                             Width="10" Height="10"
+                                             Fill="{DynamicResource OnSurfaceVariantBrush}"
+                                             Visibility="Collapsed"/>
+                                </Grid>
+
+                            </Grid>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="InnerDot"
+                                        Property="Visibility"
+                                        Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#0A000000"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+
+        <!-- ─────────────────────────────────────
+             TRIGGER  (model name + chevron)
+        ───────────────────────────────────────── -->
+        <Border x:Name="TriggerBorder"
+                Background="Transparent"
+                CornerRadius="24"
+                Padding="8,10"
+                Cursor="Hand"
+                MouseLeftButtonUp="Trigger_Click"
+                MouseEnter="Trigger_MouseEnter"
+                MouseLeave="Trigger_MouseLeave">
+
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center">
+
+                <TextBlock x:Name="ModelNameText"
+                           FontFamily="{StaticResource FontPrimary}"
+                           FontSize="{StaticResource FontSize14}"
+                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                           VerticalAlignment="Center"
+                           Text="Default-model-name"
+                           />
+
+                <Viewbox x:Name="ChevronIcon"
+                         Width="12" Height="12"
+                         Margin="8,0,0,0"
+                         VerticalAlignment="Center">
+                    <Path Data="M7 10L12 15L17 10H7Z"
+                          Fill="{DynamicResource OnSurfaceVariantBrush}"
+                          Stretch="Uniform"/>
+                </Viewbox>
+
+            </StackPanel>
+        </Border>
+
+        <!-- ─────────────────────────────────────
+             POPUP  (model list)
+             Opens below trigger, Elevation2 shadow
+        ───────────────────────────────────────── -->
+        <Popup x:Name="ModelPopup"
+               PlacementTarget="{Binding ElementName=TriggerBorder}"
+               Placement="Bottom"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade">
+
+            <Border Background="{DynamicResource SurfaceContainerBrush}"
+                    CornerRadius="12"
+                    MinWidth="200"
+                    Margin="0,4,0,0"
+                    Effect="{StaticResource Elevation2}">
+
+                <ListBox x:Name="ModelList"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0,4"
+                         ItemContainerStyle="{StaticResource ModelItemStyle}"
+                         SelectionChanged="ModelList_SelectionChanged"/>
+
+            </Border>
+        </Popup>
+
+    </Grid>
+</UserControl>

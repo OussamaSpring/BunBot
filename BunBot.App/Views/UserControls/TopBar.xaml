@@ -1,0 +1,63 @@
+﻿<UserControl x:Class="BunBot.App.Views.UserControls.TopBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
+             xmlns:controls="clr-namespace:BunBot.App.Controls"
+             x:Name="Root"
+             Height="64">
+
+    <Border Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource OutlineVariantBrush}"
+            BorderThickness="0,0,0,1">
+
+        <Grid Margin="16,0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Model Selector -->
+            <uc:ModelSelectorDropdown
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Models="{Binding Models, ElementName=Root}"
+                SelectedModel="{Binding SelectedModel, ElementName=Root}"
+                IsLocked="{Binding IsModelLocked, ElementName=Root}"/>
+
+            <!-- Right: context icon buttons (one visible at a time) -->
+            <Grid Grid.Column="2" VerticalAlignment="Center">
+
+                <!-- NewChat mode: activate temporary chat -->
+                <controls:RippleButton
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    PackIconKind="ChatOutline" 
+                    x:Name="TemporaryButton"
+                    Visibility="Collapsed"
+                    Command="{Binding IconCommand, ElementName=Root}"/>
+
+                <!-- TemporaryActive mode: exit temporary chat -->
+                <controls:RippleButton
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    PackIconKind="ChatOutline" 
+                    Foreground="{DynamicResource PrimaryGradientBrush}"
+                    Background="{DynamicResource OutlineVariantBrush}"
+                    x:Name="ExitTemporaryButton"
+                    Visibility="Collapsed"
+                    Command="{Binding IconCommand, ElementName=Root}"/>
+
+                <!-- ExistingChat mode: delete chat -->
+                <controls:RippleButton
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    PackIconKind="DeleteOutline"     
+                    Foreground="{DynamicResource ErrorBrush}"
+                    x:Name="DeleteButton"
+                    Visibility="Collapsed"
+                    Command="{Binding IconCommand, ElementName=Root}"/>
+
+            </Grid>
+
+        </Grid>
+    </Border>
+</UserControl>

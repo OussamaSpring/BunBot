@@ -60,6 +60,8 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(SendCommandProperty, value);
         }
 
+
+        // "Attachment" Not implemented in this version
         public static readonly DependencyProperty AttachmentCommandProperty =
             DependencyProperty.Register(
                 nameof(AttachmentCommand),
@@ -122,15 +124,6 @@ namespace BunBot.App.Views.UserControls
                     Grid.SetColumn(TextContainer, 1);
                     Grid.SetColumnSpan(TextContainer, 1);
                 }
-
-                //if (TextBox.ActualHeight >= TextBox.MaxHeight - 1)
-                //{
-                //    TextBox.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-                //}
-                //else
-                //{
-                //    TextBox.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
-                //}
 
             }, DispatcherPriority.Background);
         }
