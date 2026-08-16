@@ -11,6 +11,8 @@
 
                 <!-- 3. Your tokens and overrides -->
                 <ResourceDictionary Source="Styles/Base.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
+
 
 
             </ResourceDictionary.MergedDictionaries>

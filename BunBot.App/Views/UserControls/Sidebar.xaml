@@ -1,0 +1,170 @@
+﻿<UserControl x:Class="BunBot.App.Views.UserControls.Sidebar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:BunBot.App.Controls"
+             xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
+             x:Name="Root"
+             Width="320" Height="500">
+
+    <Border Background="{DynamicResource SurfaceContainerLowBrush}"
+            BorderBrush="{DynamicResource OutlineVariantBrush}"
+            BorderThickness="0,0,1,0">
+
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <!-- Header: logo + hamburger -->
+                <RowDefinition Height="Auto"/>
+                <!-- Spacing -->
+                <RowDefinition Height="24"/>
+                <!-- New chat button -->
+                <RowDefinition Height="Auto"/>
+                <!-- Spacing -->
+                <RowDefinition Height="12"/>
+                <!-- Search button -->
+                <RowDefinition Height="Auto"/>
+                <!-- Spacing -->
+                <RowDefinition Height="24"/>
+                <!-- "Your chats" label -->
+                <RowDefinition Height="Auto"/>
+                <!-- Spacing -->
+                <RowDefinition Height="8"/>
+                <!-- Chat list -->
+                <RowDefinition Height="*"/>
+                <!-- Settings -->
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ── Row 0: Header ── -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Logo + app name (expanded) -->
+                <StackPanel x:Name="LogoExpanded"
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Image Source="/Assets/Images/Full_Logo.png"
+                           Width="119" Height="28"
+                           VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Logo only (collapsed) -->
+                <Image x:Name="LogoCollapsed"
+                       Grid.Column="0"
+                       Source="/Assets/Images/logo.png"
+                       Width="32" Height="32"
+                       Visibility="Collapsed"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"/>
+
+                <!-- Hamburger toggle -->
+                <controls:RippleButton
+                    Grid.Column="2"
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    PackIconKind="Menu"
+                    VerticalAlignment="Center"
+                    Click="HamburgerButton_Click"/>
+            </Grid>
+
+            <!-- ── Row 2: New Chat button ── -->
+            <!-- Expanded -->
+            <controls:RippleButton
+                x:Name="NewChatExpanded"
+                Grid.Row="2"
+                Style="{DynamicResource FilledSquareButton}"
+                PackIconKind="Plus"
+                Text="New chat"
+                HorizontalAlignment="Stretch"
+                Command="{Binding NewChatCommand, ElementName=Root}"/>
+
+            <!-- Collapsed (icon only) -->
+            <controls:RippleButton
+                x:Name="NewChatCollapsed"
+                Grid.Row="2"
+                Style="{DynamicResource FilledRoundIconButton}"
+                PackIconKind="Plus"
+                Visibility="Collapsed"
+                HorizontalAlignment="Center"
+                Command="{Binding NewChatCommand, ElementName=Root}"/>
+
+            <!-- ── Row 4: Search button ── -->
+            <!-- Expanded -->
+            <controls:RippleButton
+                x:Name="SearchExpanded"
+                Grid.Row="4"
+                Style="{DynamicResource OutlinedSquareButton}"
+                PackIconKind="Magnify"
+                Text="Search"
+                HorizontalAlignment="Stretch"
+                Command="{Binding SearchCommand, ElementName=Root}"/>
+
+            <!-- Collapsed (icon only) -->
+            <controls:RippleButton
+                x:Name="SearchCollapsed"
+                Grid.Row="4"
+                Style="{DynamicResource StandardRoundIconButton}"
+                PackIconKind="Magnify"
+                Visibility="Collapsed"
+                HorizontalAlignment="Center"
+                Command="{Binding SearchCommand, ElementName=Root}"/>
+
+            <!-- ── Row 6: Your chats label (hidden when collapsed) ── -->
+            <TextBlock x:Name="YourChatsLabel"
+                       Grid.Row="6"
+                       Text="Your chats"
+                       FontFamily="{StaticResource FontPrimary}"
+                       FontSize="{StaticResource FontSize14}"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+
+            <!-- ── Row 8: Chat list ── -->
+            <ScrollViewer Grid.Row="8"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="ChatList"
+                              ItemsSource="{Binding Chats, ElementName=Root}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <uc:ChatListItem
+                                ChatName="{Binding Name}"
+                                IsSelected="{Binding IsSelected}"
+                                RenameCommand="{Binding RenameCommand}"
+                                DeleteCommand="{Binding DeleteCommand}"
+                                Margin="0,2"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- ── Row 10: Settings ── -->
+            <!-- Expanded -->
+            <controls:RippleButton
+                x:Name="SettingsExpanded"
+                Grid.Row="10"
+                Style="{DynamicResource TextSquareButton}"
+                PackIconKind="CogOutline"
+                Text="Settings"
+                HorizontalAlignment="Center"
+                Command="{Binding SettingsCommand, ElementName=Root}"
+                Width="288px" />
+
+            <!-- Collapsed (icon only) -->
+            <controls:RippleButton
+                x:Name="SettingsCollapsed"
+                Grid.Row="10"
+                Style="{DynamicResource StandardRoundIconButton}"
+                PackIconKind="CogOutline"
+                Visibility="Collapsed"
+                HorizontalAlignment="Center"
+                Command="{Binding SettingsCommand, ElementName=Root}"/>
+            
+            
+            
+            
+        </Grid>
+    </Border>
+</UserControl>

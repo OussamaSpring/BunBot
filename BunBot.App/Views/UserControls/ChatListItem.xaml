@@ -1,0 +1,111 @@
+﻿<UserControl x:Class="BunBot.App.Views.UserControls.ChatListItem"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:BunBot.App.Controls"
+             x:Name="Root"
+             Height="52"
+             MouseEnter="Item_MouseEnter"
+             MouseLeave="Item_MouseLeave">
+
+    <Grid>
+
+        <!-- ── Hover / Selected background ── -->
+        <Border x:Name="HoverBackground"
+                Background="{DynamicResource SurfaceContainerHighBrush}"
+                CornerRadius="100"
+                Opacity="0"/>
+
+        <!-- ── Main content row ── -->
+        <Grid Margin="16,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Chat name (normal state) -->
+            <TextBlock x:Name="ChatNameText"
+                       Grid.Column="0"
+                       Text="{Binding ChatName, ElementName=Root}"
+                       FontFamily="{StaticResource FontPrimary}"
+                       FontSize="{StaticResource FontSize14}"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+
+            <!-- Rename TextBox (hidden by default) -->
+            <TextBox x:Name="RenameBox"
+                     Grid.Column="0"
+                     Visibility="Collapsed"
+                     FontFamily="{StaticResource FontPrimary}"
+                     FontSize="{StaticResource FontSize14}"
+                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     VerticalAlignment="Center"
+                     FocusVisualStyle="{x:Null}"
+                     KeyDown="RenameBox_KeyDown"
+                     LostFocus="RenameBox_LostFocus"/>
+
+            <!-- 3-dots button (hidden by default, shown on hover) -->
+            <controls:RippleButton
+                x:Name="MoreButton"
+                Grid.Column="1"
+                Style="{DynamicResource StandardRoundIconButton}"
+                PackIconKind="DotsVertical"
+                Visibility="Collapsed"
+                VerticalAlignment="Center"
+                Click="MoreButton_Click"/>
+
+        </Grid>
+
+        <!-- ── Context popup (Rename / Delete) ── -->
+        <Popup x:Name="ContextPopup"
+               PlacementTarget="{Binding ElementName=MoreButton}"
+               Placement="Right"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade">
+
+            <Border Background="{DynamicResource SurfaceContainerLowBrush}"
+                    CornerRadius="12"
+                    MinWidth="140"
+                    Margin="4,0,0,0"
+                    Effect="{StaticResource Elevation2}">
+
+                <StackPanel>
+
+                    <!-- Rename -->
+                    <Border x:Name="RenameOption"
+                            Padding="16,12"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="RenameOption_Click"
+                            MouseEnter="ContextOption_MouseEnter"
+                            MouseLeave="ContextOption_MouseLeave">
+                        <TextBlock Text="Rename"
+                                   FontFamily="{StaticResource FontPrimary}"
+                                   FontSize="{StaticResource FontSize14}"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource OnSurfaceBrush}"/>
+                    </Border>
+
+                    <!-- Delete -->
+                    <Border x:Name="DeleteOption"
+                            Padding="16,12"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="DeleteOption_Click"
+                            MouseEnter="ContextOption_MouseEnter"
+                            MouseLeave="ContextOption_MouseLeave">
+                        <TextBlock Text="Delete"
+                                   FontFamily="{StaticResource FontPrimary}"
+                                   FontSize="{StaticResource FontSize14}"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource ErrorBrush}"/>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+        </Popup>
+
+    </Grid>
+</UserControl>
