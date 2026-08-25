@@ -1,9 +1,9 @@
-﻿using System.Windows;
+﻿using MaterialDesignThemes.Wpf;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
-using MaterialDesignThemes.Wpf;
 
 namespace BunBot.App.Controls
 {
@@ -81,6 +81,20 @@ namespace BunBot.App.Controls
             set => SetValue(PackIconKindProperty, value);
         }
 
+        public static readonly DependencyProperty IsToggledProperty =
+            DependencyProperty.Register(
+                nameof(IsToggled),
+                typeof(bool),
+                typeof(RippleButton),
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        public bool IsToggled
+        {
+            get => (bool)GetValue(IsToggledProperty);
+            set => SetValue(IsToggledProperty, value);
+        }
+
+
         // ──────────────────────────────────────────────
         //  Template parts
         // ──────────────────────────────────────────────
@@ -147,6 +161,9 @@ namespace BunBot.App.Controls
         // ──────────────────────────────────────────────
         protected override void OnClick()
         {
+            // Flip toggle state on click if it was toggled
+            IsToggled = !IsToggled;
+
             PlayRipple();
             base.OnClick();
         }
