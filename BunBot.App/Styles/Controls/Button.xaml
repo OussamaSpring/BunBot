@@ -341,4 +341,61 @@
         </Style.Triggers>
     </Style>
 
+
+    <!-- ═══════════════════════════════════════════════
+     ██████  FILLED ROUND TOGGLE (SMALL)
+     Background : PrimaryBrush when toggled
+     Foreground : OnPrimaryBrush when toggled
+     Background : SurfaceContainerBrush when not toggled
+     Foreground : OnSurfaceVariantBrush when not toggled
+     Radius     : 12 (small round)
+     ═══════════════════════════════════════════════════ -->
+
+    <Style x:Key="FilledRoundToggleButton"
+           TargetType="{x:Type controls:RippleButton}">
+        <Setter Property="MinHeight"          Value="40"/>
+        <Setter Property="Padding"            Value="16,10,16,10"/>
+        <Setter Property="Cursor"             Value="Hand"/>
+        <Setter Property="BorderThickness"    Value="0"/>
+        <Setter Property="FocusVisualStyle"   Value="{x:Null}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="controls:ButtonProperties.CornerRadius">
+            <Setter.Value>
+                <CornerRadius>12</CornerRadius>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="controls:ButtonProperties.TextStyle" Value="{DynamicResource LabelLarge}"/>
+        <Setter Property="Template" Value="{DynamicResource RippleButtonTemplate}"/>
+        
+        <!-- Default (not toggled) -->
+        <Setter Property="Background"         Value="{DynamicResource SurfaceContainerBrush}"/>
+        <Setter Property="Foreground"         Value="{DynamicResource OnSurfaceVariantBrush}"/>
+        
+        <Setter Property="controls:ButtonProperties.StateLayerBrush"
+                Value="{DynamicResource OnSurfaceVariantBrush}"/>
+        <Setter Property="controls:ButtonProperties.RippleBrush"
+                Value="{DynamicResource OnSurfaceVariantBrush}"/>
+
+        <Style.Triggers>
+            <!-- Toggled -->
+            <Trigger Property="IsToggled" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                <Setter Property="controls:ButtonProperties.StateLayerBrush"
+                    Value="{DynamicResource OnPrimaryBrush}"/>
+                <Setter Property="controls:ButtonProperties.RippleBrush"
+                    Value="{DynamicResource OnPrimaryBrush}"/>
+            </Trigger>
+
+            <!-- Disabled -->
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                <Setter Property="Opacity" Value="0.10"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+
+
+    </Style>
+
 </ResourceDictionary>
