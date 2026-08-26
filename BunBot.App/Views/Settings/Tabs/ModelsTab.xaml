@@ -1,0 +1,108 @@
+﻿<UserControl
+    x:Class="BunBot.App.Views.Settings.Tabs.ModelsTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:BunBot.App.Views.Settings.Tabs"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="392"
+    d:DesignWidth="360"
+    Background="{DynamicResource SurfaceContainerLowBrush}"
+    mc:Ignorable="d">
+    <StackPanel Orientation="Vertical">
+        <Grid Margin="8,8,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:PackIcon
+                Grid.Column="0"
+                Width="24px"
+                Height="24px"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Kind="AppBadgeOutline" />
+
+            <Grid
+                Grid.Column="1"
+                Height="55"
+                Margin="16,0,16,0"
+                VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" Orientation="Vertical">
+                    <TextBlock
+                        Foreground="{DynamicResource OnSurfaceBrush}"
+                        Style="{StaticResource BodyLarge}"
+                        Text="Installed models" />
+                    <TextBlock
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Style="{StaticResource BodyMedium}"
+                        Text="Uninstall and manage models"
+                        TextWrapping="NoWrap" />
+                </StackPanel>
+            </Grid>
+
+
+            <materialDesign:PackIcon
+                Grid.Column="2"
+                Width="24px"
+                Height="24px"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Kind="ChevronRight" />
+
+
+        </Grid>
+
+        <Separator Height="1.5" Background="{DynamicResource OutlineVariantBrush}" />
+
+        <Grid Margin="8,8,16,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:PackIcon
+                Grid.Column="0"
+                Width="24px"
+                Height="24px"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Kind="Square" />
+
+            <Grid
+                Grid.Column="1"
+                Height="55"
+                Margin="16,0,16,0"
+                VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" Orientation="Vertical">
+                    <TextBlock
+                        Foreground="{DynamicResource OnSurfaceBrush}"
+                        Style="{StaticResource BodyLarge}"
+                        Text="Download models" />
+                    <TextBlock
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Style="{StaticResource BodyMedium}"
+                        Text="Find and download models"
+                        TextWrapping="NoWrap" />
+                </StackPanel>
+            </Grid>
+
+
+            <materialDesign:PackIcon
+                Grid.Column="2"
+                Width="24px"
+                Height="24px"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Kind="ChevronRight" />
+
+
+        </Grid>
+
+
+    </StackPanel>
+</UserControl>

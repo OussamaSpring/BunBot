@@ -9,7 +9,7 @@
     xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
     d:DesignHeight="392"
     d:DesignWidth="360"
-    Background="Transparent"
+    Background="{DynamicResource SurfaceContainerLowBrush}"
     mc:Ignorable="d">
     <StackPanel Orientation="Vertical">
 
