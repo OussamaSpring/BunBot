@@ -1,0 +1,141 @@
+﻿<UserControl
+    x:Class="BunBot.App.Views.Settings.Tabs.AboutTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:BunBot.App.Views.Settings.Tabs"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+    d:DesignHeight="392"
+    d:DesignWidth="360"
+    Background="Transparent"
+    mc:Ignorable="d">
+    <StackPanel Orientation="Vertical">
+
+        <StackPanel HorizontalAlignment="Center" Orientation="Vertical">
+
+            <svgc:SvgViewbox
+                Width="56"
+                Margin="0,0,0,12"
+                Source="/Assets/Icons/Icon.svg" />
+            <!--<svgc:SvgViewbox
+                Width="80"
+                Height="28"
+                Margin="0,0,0,4"
+                Source="Assets/Icons/BunBot.svg" />-->
+            <Image
+                Width="80"
+                Height="28"
+                Margin="0,0,0,4"
+                Source="/Assets/Images/BunBot.png" />
+
+
+            <TextBlock
+                Margin="0,0,0,2"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Style="{StaticResource LabelSmall}"
+                Text="version 1.0.0 (Beta)" />
+            <Label
+                Padding="0"
+                HorizontalAlignment="Center"
+                Cursor="Hand"
+                MouseLeftButtonUp="GitHubLabel_Click">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock
+                        Margin="0,0,2,0"
+                        FontWeight="ExtraBlack"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Style="{StaticResource LabelSmall}"
+                        Text="GitHub"
+                        TextDecorations="Underline" />
+                    <materialDesign:PackIcon
+                        Width="12"
+                        Height="12"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Kind="OpenInNew" />
+                </StackPanel>
+            </Label>
+
+
+
+        </StackPanel>
+
+        <StackPanel Margin="0,12,0,0" Orientation="Vertical">
+
+            <TextBlock
+                Margin="0,0,0,8"
+                Foreground="{DynamicResource OnSurfaceBrush}"
+                Style="{StaticResource TitleSmall}"
+                Text="Creator" />
+
+            <Border
+                Padding="12"
+                Background="{DynamicResource SurfaceVariantBrush}"
+                CornerRadius="16"
+                Cursor="Hand"
+                MouseLeftButtonUp="ProfileCard_Click">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="38" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image
+                        Width="38"
+                        Height="38"
+                        Source="/Assets/Images/Icon.png" />
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="12,0,12,0"
+                        VerticalAlignment="Center">
+                        <TextBlock
+                            Margin="0,0,0,2"
+                            FontWeight="Heavy"
+                            Foreground="{DynamicResource OnSurfaceBrush}"
+                            Style="{StaticResource TitleSmall}"
+                            Text="Oussama Azzouz" />
+                        <TextBlock
+                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                            Style="{StaticResource LabelSmall}"
+                            Text="View Developer Profile" />
+                    </StackPanel>
+
+                    <materialDesign:PackIcon
+                        Grid.Column="2"
+                        Width="20"
+                        Height="20"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Kind="OpenInNew" />
+                </Grid>
+            </Border>
+
+
+            <TextBlock
+                Margin="0,12,0,8"
+                Foreground="{DynamicResource OnSurfaceBrush}"
+                Style="{StaticResource TitleSmall}"
+                Text="My Mission" />
+
+            <Border
+                Padding="12,16,12,16"
+                Background="{DynamicResource SurfaceVariantBrush}"
+                CornerRadius="16">
+                <TextBlock
+                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                    Style="{StaticResource BodySmall}"
+                    TextWrapping="Wrap">
+                    I am dedicated to providing friendly, accessible, and privacy-focused artificial intelligence. I believe in building tools that enhance human creativity while remaining delightfully simple and open to everyone.
+                </TextBlock>
+            </Border>
+
+        </StackPanel>
+
+
+    </StackPanel>
+</UserControl>
