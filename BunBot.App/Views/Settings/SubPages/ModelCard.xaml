@@ -1,0 +1,120 @@
+﻿<UserControl
+    x:Class="BunBot.App.Views.Settings.SubPages.ModelCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:BunBot.App.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:BunBot.App.Views.Settings.SubPages"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:Name="Root"
+    d:DesignHeight="116"
+    d:DesignWidth="568"
+    mc:Ignorable="d">
+    <Border
+        Padding="16px"
+        Background="{DynamicResource SurfaceContainerBrush}"
+        CornerRadius="16">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel
+                Grid.Column="0"
+                Height="84"
+                Margin="0,0,8,0">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <!--  Model Name  -->
+                    <TextBlock
+                        Foreground="{DynamicResource OnSurfaceBrush}"
+                        Style="{StaticResource TitleSmall}"
+                        Text="{Binding ModelName, ElementName=Root}" />
+
+
+                    <Border
+                        Margin="8,0,0,0"
+                        Padding="4,2"
+                        Background="{DynamicResource SurfaceVariantBrush}"
+                        CornerRadius="4">
+                        <!--  Model (How many parameters)  -->
+                        <TextBlock
+                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                            Style="{StaticResource LabelSmall}"
+                            Text="{Binding ModelSize, ElementName=Root}" />
+                    </Border>
+
+                </StackPanel>
+
+                <!--  Model Description  -->
+
+                <TextBlock
+                    Height="32"
+                    Margin="0,8,0,8"
+                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                    Style="{StaticResource BodySmall}"
+                    Text="{Binding Description, ElementName=Root}"
+                    TextWrapping="Wrap" />
+
+                <StackPanel
+                    Width="auto"
+                    Height="16"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+
+
+                    <materialDesign:PackIcon
+                        Width="12"
+                        Height="12"
+                        VerticalAlignment="Center"
+                        Foreground="#F59E13"
+                        Kind="Star" />
+                    <!--  Model Rating  -->
+
+                    <TextBlock
+                        Margin="2,0,0,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Style="{StaticResource LabelSmall}"
+                        Text="{Binding Rating, ElementName=Root}" />
+
+                    <materialDesign:PackIcon
+                        Width="16"
+                        Height="16"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Kind="Dot" />
+
+                    <!--  Model Size in GB or MB (MB when < 1 GB)  -->
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Style="{StaticResource LabelSmall}"
+                        Text="{Binding FileSize, ElementName=Root}" />
+                </StackPanel>
+            </StackPanel>
+
+
+            <!--  Delete button — visible when Action=Delete  -->
+            <controls:RippleButton
+                x:Name="DeleteBtn"
+                Grid.Column="1"
+                Command="{Binding DeleteCommand, ElementName=Root}"
+                PackIconKind="Delete"
+                Style="{DynamicResource StandardRoundIconButton}"
+                Visibility="Collapsed" />
+
+            <!--  Download button — visible when Action=Download  -->
+            <controls:RippleButton
+                x:Name="DownloadBtn"
+                Grid.Column="1"
+                Command="{Binding DownloadCommand, ElementName=Root}"
+                PackIconKind="Download"
+                Style="{DynamicResource StandardRoundIconButton}"
+                Visibility="Collapsed" />
+
+        </Grid>
+
+    </Border>
+</UserControl>
