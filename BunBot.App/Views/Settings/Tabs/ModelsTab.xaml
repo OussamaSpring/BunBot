@@ -11,7 +11,13 @@
     Background="{DynamicResource SurfaceContainerLowBrush}"
     mc:Ignorable="d">
     <StackPanel Orientation="Vertical">
-        <Grid Margin="8,8,16,8">
+
+        <!--  FIRST ACTION: Installed models  -->
+
+        <Grid
+            Margin="8,8,16,8"
+            Cursor="Hand"
+            MouseLeftButtonUp="InstalledModels_Click">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -24,7 +30,7 @@
                 Height="24px"
                 VerticalAlignment="Center"
                 Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                Kind="AppBadgeOutline" />
+                Kind="DotsGrid" />
 
             <Grid
                 Grid.Column="1"
@@ -58,7 +64,11 @@
 
         <Separator Height="1.5" Background="{DynamicResource OutlineVariantBrush}" />
 
-        <Grid Margin="8,8,16,8">
+        <!--  SECOND ACTION: Download models  -->
+        <Grid
+            Margin="8,8,16,8"
+            Cursor="Hand"
+            MouseLeftButtonUp="DownloadModels_Click">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -71,7 +81,7 @@
                 Height="24px"
                 VerticalAlignment="Center"
                 Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                Kind="Square" />
+                Kind="Download" />
 
             <Grid
                 Grid.Column="1"

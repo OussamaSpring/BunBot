@@ -81,8 +81,8 @@
                     VerticalAlignment="Center"
                     Cursor="Hand"
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                    Kind="Close"
-                    MouseLeftButtonUp="ClearSearch_Click" />
+                    Kind="Close" />
+                <!--  MouseLeftButtonUp="ClearSearch_Click"  -->
             </Grid>
         </Border>
 
