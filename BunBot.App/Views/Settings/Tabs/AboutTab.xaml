@@ -18,17 +18,12 @@
             <svgc:SvgViewbox
                 Width="56"
                 Margin="0,0,0,12"
-                Source="/Assets/Icons/Icon.svg" />
-            <!--<svgc:SvgViewbox
+                Source="pack://application:,,,/Assets/Icons/Icon.svg" />
+            <svgc:SvgViewbox
                 Width="80"
                 Height="28"
                 Margin="0,0,0,4"
-                Source="Assets/Icons/BunBot.svg" />-->
-            <Image
-                Width="80"
-                Height="28"
-                Margin="0,0,0,4"
-                Source="/Assets/Images/BunBot.png" />
+                Source="pack://application:,,,/Assets/Icons/BunBot.svg" />
 
 
             <TextBlock
@@ -87,7 +82,7 @@
                     <Image
                         Width="38"
                         Height="38"
-                        Source="/Assets/Images/Icon.png" />
+                        Source="pack://application:,,,/Assets/Images/Icon.png" />
 
                     <StackPanel
                         Grid.Column="1"
@@ -128,6 +123,7 @@
                 CornerRadius="16">
                 <TextBlock
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                    LineHeight="18"
                     Style="{StaticResource BodySmall}"
                     TextWrapping="Wrap">
                     I am dedicated to providing friendly, accessible, and privacy-focused artificial intelligence. I believe in building tools that enhance human creativity while remaining delightfully simple and open to everyone.

@@ -1,5 +1,4 @@
-﻿using BunBot.App.Views.Dialogs;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -30,7 +29,7 @@ namespace BunBot.App.Views.Settings.Tabs
             DependencyProperty.Register(
                 nameof(ThemeChangedCommand),
                 typeof(ICommand),
-                typeof(SettingsDialog),
+                typeof(SettingsWindow),
                 new PropertyMetadata(null)
             );
         public ICommand? ThemeChangedCommand

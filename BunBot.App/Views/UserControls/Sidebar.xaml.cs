@@ -2,6 +2,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
+using System;
 
 namespace BunBot.App.Views.UserControls
 {
@@ -81,29 +83,86 @@ namespace BunBot.App.Views.UserControls
 
         private void ApplyCollapsedState(bool collapsed)
         {
-            Width = collapsed ? CollapsedWidth : ExpandedWidth;
+            // Animate width
+            AnimateWidth(collapsed ? CollapsedWidth : ExpandedWidth);
 
             // Logo
-            LogoExpanded.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            LogoCollapsed.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+            AnimateSwapVisibility(LogoExpanded, LogoCollapsed, collapsed);
 
             // New chat
-            NewChatExpanded.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            NewChatCollapsed.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+            AnimateSwapVisibility(NewChatExpanded, NewChatCollapsed, collapsed);
 
             // Search
-            SearchExpanded.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            SearchCollapsed.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+            AnimateSwapVisibility(SearchExpanded, SearchCollapsed, collapsed);
 
             // Your chats label — hidden when collapsed
-            YourChatsLabel.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            AnimateVisibility(YourChatsLabel, !collapsed);
 
             // Chat list — hidden when collapsed
-            ChatList.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            AnimateVisibility(ChatList, !collapsed);
 
             // Settings
-            SettingsExpanded.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            SettingsCollapsed.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+            AnimateSwapVisibility(SettingsExpanded, SettingsCollapsed, collapsed);
+
+        }
+
+        // ──────────────────────────────────────────────
+        //  Animation helpers
+        // ──────────────────────────────────────────────
+
+        private static readonly TimeSpan AnimationDuration = TimeSpan.FromMilliseconds(350);
+
+        private static KeySpline CreateKeySpline() => new KeySpline(0.2, 0, 0, 1);
+
+        private void AnimateWidth(double to)
+        {
+            var frames = new DoubleAnimationUsingKeyFrames { Duration = new Duration(AnimationDuration) };
+            frames.KeyFrames.Add(new SplineDoubleKeyFrame(to, KeyTime.FromTimeSpan(AnimationDuration), CreateKeySpline()));
+            BeginAnimation(WidthProperty, frames);
+        }
+
+        private void AnimateVisibility(UIElement element, bool show)
+        {
+            if (element == null) return;
+
+            if (show)
+            {
+                element.Visibility = Visibility.Visible;
+                var showAnim = new DoubleAnimationUsingKeyFrames { Duration = new Duration(AnimationDuration) };
+                showAnim.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(AnimationDuration), CreateKeySpline()));
+                // ensure starting opacity
+                element.Opacity = 0.0;
+                element.BeginAnimation(UIElement.OpacityProperty, showAnim);
+            }
+            else
+            {
+                var hideAnim = new DoubleAnimationUsingKeyFrames { Duration = new Duration(AnimationDuration) };
+                hideAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(AnimationDuration), CreateKeySpline()));
+                hideAnim.Completed += (s, e) =>
+                {
+                    element.Visibility = Visibility.Collapsed;
+                    element.Opacity = 0.0;
+                };
+                element.BeginAnimation(UIElement.OpacityProperty, hideAnim);
+            }
+        }
+
+        private void AnimateSwapVisibility(UIElement expandedElement, UIElement collapsedElement, bool collapsed)
+        {
+            if (expandedElement == null || collapsedElement == null) return;
+
+            if (collapsed)
+            {
+                // show collapsedElement, hide expandedElement
+                AnimateVisibility(collapsedElement, true);
+                AnimateVisibility(expandedElement, false);
+            }
+            else
+            {
+                // show expandedElement, hide collapsedElement
+                AnimateVisibility(expandedElement, true);
+                AnimateVisibility(collapsedElement, false);
+            }
         }
     }
 

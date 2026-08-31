@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using BunBot.App.Views.Settings;
+using System.Windows;
 
 namespace BunBot.App.Views
 {
@@ -12,9 +13,13 @@ namespace BunBot.App.Views
             InitializeComponent();
         }
 
-        private void showButtons_Click(object sender, RoutedEventArgs e)
-        {
 
+        private void RippleButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsWindow settingsWindow = new SettingsWindow();
+            settingsWindow.Show();
         }
+
+
     }
 }

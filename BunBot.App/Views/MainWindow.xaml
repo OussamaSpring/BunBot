@@ -1,66 +1,36 @@
-﻿<Window x:Class="BunBot.App.Views.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-        xmlns:controls="clr-namespace:BunBot.App.Controls"
-        xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="800" Width="1200">
+﻿<Window
+    x:Class="BunBot.App.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:BunBot.App.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
+    Title="MainWindow"
+    Width="1515"
+    Height="881"
+    Background="{DynamicResource SurfaceBrush}"
+    mc:Ignorable="d">
 
-    
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="auto"/>
-        </Grid.RowDefinitions>
-        
+    <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
+        <uc:Sidebar Grid.Column="0" />
 
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <controls:RippleButton Style="{DynamicResource OutlinedSquareButton}"
-                       Text="Send"
-                       Grid.Row="0" Grid.Column="1" Height="40px" Width="100px"
-                       />
+            <uc:TopBar Grid.Row="0" />
 
-        <controls:RippleButton Style="{DynamicResource TextSquareButton}"
-                       Text="Send"
-                       Grid.Row="0" Grid.Column="2" Height="40px" Width="100px"
-                       />
+        </Grid>
 
-        <controls:RippleButton Style="{DynamicResource TonalRoundButton}"
-                       Text="Send"
-                       Grid.Row="1" Grid.Column="0" Height="40px" Width="100px"
-                       />
-
-
-        <controls:RippleButton Style="{DynamicResource OutlinedRoundButton}"
-                       Text="Send"
-                       Grid.Row="1" Grid.Column="1" Height="40px" Width="200px"
-                       />
-
-        <controls:RippleButton Style="{DynamicResource FilledRoundIconButton}"
-                       PackIconKind="ArrowUp"
-                       Grid.Row="1" Grid.Column="2"
-                       />
-
-        <controls:RippleButton Style="{DynamicResource StandardRoundIconButton}"
-                       PackIconKind="ChatDeleteOutline"
-                       Grid.Row="2" Grid.Column="0"
-                       />
-
-        <uc:ChatInputBar Grid.Row="2" Grid.Column="1"/>
-
-        <uc:ModelSelectorDropdown Grid.Row="2" Grid.Column="2" Height="auto" Width="auto"/>
-
-        
 
     </Grid>
 </Window>

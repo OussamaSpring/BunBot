@@ -19,6 +19,7 @@
     <PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
     <PackageReference Include="MaterialDesignThemes.Wpf" Version="1.0.1" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
+    <PackageReference Include="SharpVectors" Version="1.8.5" />
   </ItemGroup>
 
   <ItemGroup>
@@ -51,13 +52,30 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Icons\BunBot.svg" />
+    <None Remove="Assets\Icons\Full_Logo.svg" />
+    <None Remove="Assets\Icons\Icon.svg" />
+    <None Remove="Assets\Images\Full_Logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BunBot.Models\BunBot.Models.csproj" />
     <ProjectReference Include="..\BunBot.ViewModels\BunBot.ViewModels.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Views\Dialogs\" />
-    <Folder Include="Views\Settings\" />
+    <Resource Include="Assets\Icons\BunBot.svg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Icons\Full_Logo.svg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Icons\Icon.svg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Images\Full_Logo.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
 </Project>
