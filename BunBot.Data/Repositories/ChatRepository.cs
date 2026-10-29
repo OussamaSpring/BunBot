@@ -28,6 +28,7 @@ public class ChatRepository : IChatRepository
             "SELECT * FROM Chats WHERE Id = @Id", new { Id = id });
     }
 
+    // TODO: Make this method more efficient by using a full-text search index or a more advanced search algorithm.
     public async Task<IEnumerable<Chat>> SearchAsync(string query)
     {
         using var db = _connection.CreateConnection();
@@ -39,8 +40,10 @@ public class ChatRepository : IChatRepository
             new { Query = $"%{query}%" });
     }
 
+    // TODO: Adjust the function add later to create ids by itself
     public async Task AddAsync(Chat chat)
     {
+
         using var db = _connection.CreateConnection();
         await db.ExecuteAsync(@"
             INSERT INTO Chats (Id, Title, ModelId, CreatedAt, UpdatedAt)

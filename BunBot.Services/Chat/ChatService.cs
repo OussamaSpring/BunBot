@@ -2,6 +2,7 @@
 using BunBot.Models;
 using BunBot.Services.Models;
 using BunBot.Services.Runtime;
+using System.Text;
 
 namespace BunBot.Services.Chat;
 
@@ -99,13 +100,13 @@ public class ChatService
         var history = allMessages.Select(m => (m.Role, m.Content)).ToList();
 
         // 4. Stream inference
-        var fullResponse = string.Empty;
+        var fullResponse = new StringBuilder();
 
         try
         {
-            await foreach (var token in _runtime.InferAsync(history, temperature, maxTokens, ct))
+            await foreach (var token in _runtime.InferAsync(history, maxTokens, ct))
             {
-                fullResponse += token;
+                fullResponse.Append(token);
                 TokenReceived?.Invoke(token);
             }
         }
@@ -125,7 +126,7 @@ public class ChatService
             Id = Guid.NewGuid().ToString(),
             ChatId = chatId,
             Role = "assistant",
-            Content = fullResponse,
+            Content = fullResponse.ToString(),
             CreatedAt = DateTime.UtcNow
         };
         await _messageRepository.AddAsync(assistantMessage);
@@ -143,7 +144,7 @@ public class ChatService
     {
         history.Add(("user", userContent));
 
-        await foreach (var token in _runtime.InferAsync(history, temperature, maxTokens, ct))
+        await foreach (var token in _runtime.InferAsync(history, maxTokens, ct))
         {
             if (ct.IsCancellationRequested) yield break;
             yield return token;

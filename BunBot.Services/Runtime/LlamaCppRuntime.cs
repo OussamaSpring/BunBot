@@ -1,7 +1,6 @@
 ﻿using BunBot.Services.Runtime;
 using LLama;
 using LLama.Common;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
 namespace BunBot.Services;
@@ -19,7 +18,7 @@ public class LlamaCppRuntime : IModelRuntime
     {
         return Task.Run(() =>
         {
-            UnloadModel();
+            UnloadModel(); // Unload any existing model before loading a new one
 
             _modelParams = new ModelParams(modelPath)
             {
@@ -35,7 +34,7 @@ public class LlamaCppRuntime : IModelRuntime
         }, ct);
     }
 
-    public async IAsyncEnumerable<string> InferAsync(IEnumerable<(string Role, string Content)> history, double temperature, int maxTokens,[EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<string> InferAsync(IEnumerable<(string Role, string Content)> history, int maxTokens, [EnumeratorCancellation] CancellationToken ct = default)
     {
         if (_weights == null || _context == null)
             throw new InvalidOperationException("No model loaded");
@@ -53,7 +52,6 @@ public class LlamaCppRuntime : IModelRuntime
 
         var inferParams = new InferenceParams
         {
-            //Temperature = (float)temperature,
             MaxTokens = maxTokens,
             AntiPrompts = new List<string> { "User:", "\nUser:" }
         };
@@ -61,7 +59,7 @@ public class LlamaCppRuntime : IModelRuntime
         // Get the last user message as the prompt
         var lastUserMessage = history.LastOrDefault(h => h.Role == "user").Content ?? string.Empty;
 
-        await foreach(var token in session.ChatAsync(
+        await foreach (var token in session.ChatAsync(
             new ChatHistory.Message(AuthorRole.User, lastUserMessage), inferParams, ct))
         {
             if (ct.IsCancellationRequested)

@@ -26,7 +26,7 @@ public class ModelRegistry
     {
         var activeId = await _settingsRepository.GetValueAsync("ActiveModelId");
 
-        if (string.IsNullOrWhiteSpace(activeId)) 
+        if (string.IsNullOrWhiteSpace(activeId))
             return null;
 
         return await _modelRepository.GetByIdAsync(activeId);
@@ -71,7 +71,7 @@ public class ModelRegistry
         return catalog?.Models ?? Enumerable.Empty<ModelMetadata>();
     }
 
-    private class CatalogWrapper
+    private sealed class CatalogWrapper
     {
         public List<ModelMetadata> Models { get; set; } = new();
     }
