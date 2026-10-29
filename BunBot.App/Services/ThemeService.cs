@@ -1,10 +1,11 @@
-﻿using BunBot.Data.Repositories.Interfaces;
+﻿using BunBot.App.Services.Interfaces;
+using BunBot.Data.Repositories.Interfaces;
 using System.Windows;
 using System.Windows.Media;
 
 namespace BunBot.App.Services;
 
-public class ThemeService
+public class ThemeService : IThemeService
 {
     private readonly ISettingsRepository _settingsRepository;
 
@@ -31,8 +32,6 @@ public class ThemeService
 
         // Swap your semantic brushes
         SwapSemanticBrushes(isDark);
-
-        _ = _settingsRepository.SetValueAsync("Theme", theme);
     }
 
     private void SwapSemanticBrushes(bool isDark)
