@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.37314.3 d17.14
+# Visual Studio Version 18
+VisualStudioVersion = 18.7.11925.98 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BunBot.App", "BunBot.App\BunBot.App.csproj", "{E51DA0EF-1390-4A92-B0BE-9360E443DD49}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BunBot.Data", "BunBot.Data\BunBot.Data.csproj", "{87943DB1-F873-472C-803B-612A94C4AB15}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BunBot.ViewModels", "BunBot.ViewModels\BunBot.ViewModels.csproj", "{7604FC93-9DF8-4C3C-9E1B-1EFE14510AD7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BunBot.Tests", "BunBot.Tests\BunBot.Tests.csproj", "{7A54285A-7EA8-4E67-A605-61F895F32516}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{7604FC93-9DF8-4C3C-9E1B-1EFE14510AD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7604FC93-9DF8-4C3C-9E1B-1EFE14510AD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7604FC93-9DF8-4C3C-9E1B-1EFE14510AD7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A54285A-7EA8-4E67-A605-61F895F32516}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A54285A-7EA8-4E67-A605-61F895F32516}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A54285A-7EA8-4E67-A605-61F895F32516}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A54285A-7EA8-4E67-A605-61F895F32516}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -16,7 +16,9 @@ public class SettingsViewModel : BaseViewModel
     private readonly ModelRegistry _modelRegistry;
     private readonly ModelDownloader _modelDownloader;
 
-    // ── State ─────────────────────────────────────────────────
+
+    #region State Properties
+
     private SettingsTab _activeTab = SettingsTab.General;
     private ModelsSubPage _modelsSubPage = ModelsSubPage.None;
     private string _selectedTheme = "System";
@@ -58,16 +60,21 @@ public class SettingsViewModel : BaseViewModel
     public ObservableCollection<ModelMetadata> RemoteModels { get; } = new();
     public ObservableCollection<ModelMetadata> FilteredRemoteModels { get; } = new();
 
-    // ── Events ────────────────────────────────────────────────
+    #endregion
+
+    #region Events
+
     public event Action? CloseRequested;
     public event Action<string>? ThemeChanged;
-    public event Action? DeleteAllChatsRequested;
     public event Action? ExportDataRequested;
     public event Action? ImportDataRequested;
+    public event Action? DeleteAllChatsRequested;
     public event Action<ModelMetadata>? DeleteModelRequested;
     public event Action<ModelMetadata>? DownloadModelRequested;
 
-    // ── Commands ──────────────────────────────────────────────
+    #endregion
+
+    #region Commands
     public ICommand NavigateTabCommand { get; }
     public ICommand NavigateModelsSubPageCommand { get; }
     public ICommand BackFromSubPageCommand { get; }
@@ -78,6 +85,8 @@ public class SettingsViewModel : BaseViewModel
     public ICommand ExportDataCommand { get; }
     public ICommand ImportDataCommand { get; }
     public ICommand DeleteAllChatsCommand { get; }
+
+    #endregion
 
     public SettingsViewModel(ISettingsRepository settingsRepository,
         ModelRegistry modelRegistry, ModelDownloader modelDownloader)

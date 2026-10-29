@@ -1,7 +1,6 @@
 ﻿using BunBot.Models;
 using BunBot.Services.Chat;
 using BunBot.ViewModels.Base;
-using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
@@ -48,7 +47,6 @@ public class SidebarViewModel : BaseViewModel
     // ── Events ────────────────────────────────────────────────
     public event Action<Chat>? ChatSelected;
     public event Action? NewChatRequested;
-    public event Action? SettingsRequested;
 
     // ── Commands ──────────────────────────────────────────────
     public ICommand ToggleSidebarCommand { get; }
@@ -56,7 +54,6 @@ public class SidebarViewModel : BaseViewModel
     public ICommand SelectChatCommand { get; }
     public ICommand RenameChatCommand { get; }
     public ICommand DeleteChatCommand { get; }
-    public ICommand OpenSettingsCommand { get; }
 
     public SidebarViewModel(ChatService chatService)
     {
@@ -64,7 +61,6 @@ public class SidebarViewModel : BaseViewModel
 
         ToggleSidebarCommand = new RelayCommand(() => IsExpanded = !IsExpanded);
         NewChatCommand = new RelayCommand(() => NewChatRequested?.Invoke());
-        OpenSettingsCommand = new RelayCommand(() => SettingsRequested?.Invoke());
 
         SelectChatCommand = new RelayCommand(p =>
         {

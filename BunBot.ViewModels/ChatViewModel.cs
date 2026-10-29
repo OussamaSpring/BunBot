@@ -185,6 +185,8 @@ public class ChatViewModel : BaseViewModel
         {
             await SendPersistentAsync(text);
         }
+
+        _inferenceCts.Dispose();
     }
 
     private async Task SendPersistentAsync(string text)
