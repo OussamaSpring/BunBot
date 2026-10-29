@@ -10,6 +10,37 @@
     d:DesignWidth="360"
     Background="{DynamicResource SurfaceContainerLowBrush}"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="ThemeCardButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariantBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="90" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="CardBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardBorder" Property="Opacity" Value="0.95" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+    </UserControl.Resources>
+
     <StackPanel>
         <TextBlock
             Margin="0,4,0,12"
@@ -27,19 +58,15 @@
             </Grid.ColumnDefinitions>
 
             <!--  Light  -->
-            <Border
+            <Button
                 x:Name="ThemeLight"
                 Grid.Column="0"
-                Width="Auto"
-                Height="90"
-                Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource OutlineVariantBrush}"
-                BorderThickness="1"
-                CornerRadius="12"
-                Cursor="Hand"
-                MouseLeftButtonUp="ThemeLight_Click">
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Command="{Binding SelectThemeCommand}"
+                CommandParameter="Light"
+                Style="{StaticResource ThemeCardButtonStyle}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-
                     <materialDesign:PackIcon
                         x:Name="ThemeLightIcon"
                         Width="20"
@@ -48,7 +75,6 @@
                         HorizontalAlignment="Center"
                         Foreground="{DynamicResource OnSurfaceVariantBrush}"
                         Kind="WeatherSunny" />
-
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontFamily="{StaticResource FontPrimary}"
@@ -57,20 +83,17 @@
                         Foreground="{DynamicResource OnSurfaceVariantBrush}"
                         Text="Light" />
                 </StackPanel>
-            </Border>
+            </Button>
 
             <!--  Dark  -->
-            <Border
+            <Button
                 x:Name="ThemeDark"
                 Grid.Column="2"
-                Width="Auto"
-                Height="90"
-                Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource OutlineVariantBrush}"
-                BorderThickness="1"
-                CornerRadius="12"
-                Cursor="Hand"
-                MouseLeftButtonUp="ThemeDark_Click">
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Command="{Binding SelectThemeCommand}"
+                CommandParameter="Dark"
+                Style="{StaticResource ThemeCardButtonStyle}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <materialDesign:PackIcon
                         x:Name="ThemeDarkIcon"
@@ -88,23 +111,19 @@
                         Foreground="{DynamicResource OnSurfaceVariantBrush}"
                         Text="Dark" />
                 </StackPanel>
-            </Border>
+            </Button>
 
             <!--  System  -->
-            <Border
+            <Button
                 x:Name="ThemeSystem"
                 Grid.Column="4"
-                Width="Auto"
-                Height="90"
-                Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource OutlineVariantBrush}"
-                BorderThickness="1"
-                CornerRadius="12"
-                Cursor="Hand"
-                MouseLeftButtonUp="ThemeSystem_Click">
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Command="{Binding SelectThemeCommand}"
+                CommandParameter="System"
+                Style="{StaticResource ThemeCardButtonStyle}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <materialDesign:PackIcon
-                        x:Name="ThemeSystemIcon"
                         Width="20"
                         Height="20"
                         Margin="0,0,0,4"
@@ -119,11 +138,8 @@
                         Foreground="{DynamicResource OnSurfaceVariantBrush}"
                         Text="System" />
                 </StackPanel>
-            </Border>
+            </Button>
 
         </Grid>
-
-
-
     </StackPanel>
 </UserControl>

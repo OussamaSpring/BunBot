@@ -33,11 +33,11 @@
             </Grid.RowDefinitions>
 
             <!--
-                ══════════════════════════════
+                ==============================
                 HEADING ROW
                 Normal state  : "Settings" title + X
                 Sub-page state: back arrow + title + X
-                ════════════════════════════════
+                ==============================
             -->
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>

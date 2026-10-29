@@ -19,7 +19,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <uc:Sidebar Grid.Column="0" />
+        <uc:Sidebar x:Name="SideBar" Grid.Column="0" SettingsCommand="{Binding OpenSettingsCommand}" />
 
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
@@ -30,7 +30,6 @@
             <uc:TopBar Grid.Row="0" />
 
         </Grid>
-
 
     </Grid>
 </Window>

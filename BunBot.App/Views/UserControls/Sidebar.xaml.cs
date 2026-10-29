@@ -3,26 +3,20 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
-using System;
 
 namespace BunBot.App.Views.UserControls
 {
     public partial class Sidebar : UserControl
     {
-        // ──────────────────────────────────────────────
-        //  Constants
-        // ──────────────────────────────────────────────
+        // Constants ------------------------------------
         private const double ExpandedWidth = 320;
         private const double CollapsedWidth = 80;
 
-        // ──────────────────────────────────────────────
-        //  State
-        // ──────────────────────────────────────────────
+        // State  ---------------------------------------
+
         private bool _isCollapsed = false;
 
-        // ──────────────────────────────────────────────
-        //  Dependency Properties
-        // ──────────────────────────────────────────────
+        #region Dependency Properties
 
         public static readonly DependencyProperty ChatsProperty =
             DependencyProperty.Register(nameof(Chats), typeof(ObservableCollection<ChatListItemViewModel>),
@@ -64,51 +58,61 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(SettingsCommandProperty, value);
         }
 
-        // ──────────────────────────────────────────────
-        //  Constructor
-        // ──────────────────────────────────────────────
+        #endregion
+
+
         public Sidebar()
         {
             InitializeComponent();
         }
 
-        // ──────────────────────────────────────────────
-        //  Hamburger toggle
-        // ──────────────────────────────────────────────
         private void HamburgerButton_Click(object sender, RoutedEventArgs e)
         {
             _isCollapsed = !_isCollapsed;
             ApplyCollapsedState(_isCollapsed);
         }
 
+
         private void ApplyCollapsedState(bool collapsed)
         {
-            // Animate width
+            // Animate width ----------------------------
             AnimateWidth(collapsed ? CollapsedWidth : ExpandedWidth);
 
-            // Logo
+            // Logo ----------------------------
+
+            if (collapsed)
+            {
+                HeaderGrid.ColumnDefinitions[0].Width = new GridLength(0);
+                HeaderGrid.ColumnDefinitions[1].Width = new GridLength();
+                HeaderGrid.ColumnDefinitions[2].Width = GridLength.Auto;
+            }
+            else
+            {
+                HeaderGrid.ColumnDefinitions[0].Width = GridLength.Auto;
+                HeaderGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+                HeaderGrid.ColumnDefinitions[2].Width = GridLength.Auto;
+            }
+
             AnimateSwapVisibility(LogoExpanded, LogoCollapsed, collapsed);
 
-            // New chat
+            // New chat ----------------------------
             AnimateSwapVisibility(NewChatExpanded, NewChatCollapsed, collapsed);
 
-            // Search
+            // Search ----------------------------
             AnimateSwapVisibility(SearchExpanded, SearchCollapsed, collapsed);
 
-            // Your chats label — hidden when collapsed
+            // Your chats label — hidden when collapsed ----------------------------
             AnimateVisibility(YourChatsLabel, !collapsed);
 
-            // Chat list — hidden when collapsed
+            // Chat list — hidden when collapsed ----------------------------
             AnimateVisibility(ChatList, !collapsed);
 
-            // Settings
+            // Settings ----------------------------
             AnimateSwapVisibility(SettingsExpanded, SettingsCollapsed, collapsed);
 
         }
 
-        // ──────────────────────────────────────────────
-        //  Animation helpers
-        // ──────────────────────────────────────────────
+        #region Animation helpers
 
         private static readonly TimeSpan AnimationDuration = TimeSpan.FromMilliseconds(350);
 
@@ -164,6 +168,8 @@ namespace BunBot.App.Views.UserControls
                 AnimateVisibility(collapsedElement, false);
             }
         }
+
+        #endregion
     }
 
     // ──────────────────────────────────────────────

@@ -1,4 +1,5 @@
 ﻿using BunBot.App.Services;
+using BunBot.App.Services.Interfaces;
 using BunBot.Data.Database;
 using BunBot.Data.Repositories;
 using BunBot.Data.Repositories.Interfaces;
@@ -28,7 +29,7 @@ public partial class App : Application
         Services.GetRequiredService<DatabaseInitializer>().Initialize();
 
         // Apply saved theme
-        Services.GetRequiredService<ThemeService>().ApplySavedTheme();
+        Services.GetRequiredService<IThemeService>().ApplySavedTheme();
     }
 
     private static void ConfigureServices(IServiceCollection services)
@@ -50,9 +51,13 @@ public partial class App : Application
         services.AddSingleton<ChatService>();
 
         // App services
-        services.AddSingleton<ThemeService>();
+        services.AddSingleton<IThemeService, ThemeService>();
 
         // ViewModels
         services.AddSingleton<MainViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+        //services.AddSingleton<ChatViewModel>();
+        //services.AddSingleton<ModelSelectorViewModel>();
+        //services.AddSingleton<SidebarViewModel>();
     }
 }

@@ -1,91 +1,61 @@
-﻿using System.Windows;
+﻿using BunBot.App.Services;
+using BunBot.ViewModels;
+using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace BunBot.App.Views.Settings.Tabs
 {
-    public enum ThemeOption
-    {
-        Light,
-        Dark,
-        System,
-    }
-
     public partial class GeneralTab : UserControl
     {
-        private ThemeOption _activeTheme;
-
+        private SettingsViewModel? _vm;
+        private ThemeService _themeService;
         public GeneralTab()
         {
             InitializeComponent();
+
+            _vm = ServiceLocator.Get<SettingsViewModel>();
+            _themeService = ServiceLocator.Get<ThemeService>();
+
+            DataContext = _vm;
+
+            _vm.ThemeChanged += OnThemeChanged;
+            SetActiveThemeButton(_vm.SelectedTheme);
         }
 
-        // ──────────────────────────────────────────────
-        //  Dependency Properties
-        // ──────────────────────────────────────────────
-
-        public static readonly DependencyProperty ThemeChangedCommandProperty =
-            DependencyProperty.Register(
-                nameof(ThemeChangedCommand),
-                typeof(ICommand),
-                typeof(SettingsWindow),
-                new PropertyMetadata(null)
-            );
-        public ICommand? ThemeChangedCommand
+        private void OnThemeChanged(string theme)
         {
-            get => (ICommand?)GetValue(ThemeChangedCommandProperty);
-            set => SetValue(ThemeChangedCommandProperty, value);
+            _themeService.ApplyTheme(theme);
+            SetActiveThemeButton(theme);
         }
 
-        // ──────────────────────────────────────────────
-        //  User Events
-        // ──────────────────────────────────────────────
 
-        private void ThemeLight_Click(object sender, MouseButtonEventArgs e) =>
-            SelectTheme(ThemeOption.Light);
-
-        private void ThemeDark_Click(object sender, MouseButtonEventArgs e) =>
-            SelectTheme(ThemeOption.Dark);
-
-        private void ThemeSystem_Click(object sender, MouseButtonEventArgs e) =>
-            SelectTheme(ThemeOption.System);
-
-
-        #region HelpFunctions
-        private void SelectTheme(ThemeOption theme)
+        private void SetActiveThemeButton(string theme)
         {
-            _activeTheme = theme;
-
-            UpdateThemeCard(ThemeLight, theme == ThemeOption.Light);
-            UpdateThemeCard(ThemeDark, theme == ThemeOption.Dark);
-            UpdateThemeCard(ThemeSystem, theme == ThemeOption.System);
-
-            string themeString = theme switch
+            var buttons = new[] { ThemeLight, ThemeDark, ThemeSystem };
+            var intendedButton = theme switch
             {
-                ThemeOption.Light => "Light",
-                ThemeOption.Dark => "Dark",
-                _ => "System",
+                "Light" => ThemeLight,
+                "Dark" => ThemeDark,
+                "System" => ThemeSystem,
+                _ => null
             };
 
-            if (ThemeChangedCommand?.CanExecute(themeString) == true)
-                ThemeChangedCommand.Execute(themeString);
+            foreach (var btn in buttons)
+            {
+                if (btn == intendedButton)
+                {
+                    btn.Background = (Brush)this.FindResource("SurfaceContainerHighestBrush");
+                    btn.BorderThickness = new Thickness(0);
+                }
+                else
+                {
+                    btn.Background = (Brush)this.FindResource("SurfaceContainerBrush");
+                    btn.BorderThickness = new Thickness(1);
+                }
+            }
         }
 
-        private void UpdateThemeCard(Border card, bool selected)
-        {
-            if (selected)
-            {
-                card.Background = (Brush)FindResource("SurfaceContainerHighestBrush");
-                card.BorderThickness = new Thickness(0);
-            }
-            else
-            {
-                card.Background = (Brush)FindResource("SurfaceBrush");
-                card.BorderThickness = new Thickness(1);
-                card.BorderBrush = (Brush)FindResource("OutlineVariantBrush");
-            }
-        }
-        #endregion
+
     }
 }

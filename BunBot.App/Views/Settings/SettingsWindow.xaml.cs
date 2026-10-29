@@ -1,4 +1,11 @@
 ﻿using BunBot.App.Controls;
+using BunBot.Data.Repositories.Interfaces;
+using BunBot.Models;
+using BunBot.Services.Chat;
+using BunBot.ViewModels;
+using Microsoft.Win32;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,21 +15,26 @@ namespace BunBot.App.Views.Settings
 {
     public partial class SettingsWindow : Window
     {
-        // ──────────────────────────────────────────────
-        //  M3 animation: 400ms, cubic-bezier(0.2, 0, 0, 1)
-        // ──────────────────────────────────────────────
-        private const double Duration = 0.4;
-        private static readonly KeySpline M3 = new(0.2, 0, 0, 1);
 
         // Which nav item is selected
         private RippleButton? _activeNavButton;
 
-        // ──────────────────────────────────────────────
-        //  Constructor
-        // ──────────────────────────────────────────────
         public SettingsWindow()
         {
             InitializeComponent();
+            DataContext = ServiceLocator.Get<SettingsViewModel>();
+
+            if (DataContext is SettingsViewModel vm)
+            {
+                vm.CloseRequested += () => CloseButton_Click(this, new RoutedEventArgs());
+
+                vm.ExportDataRequested += async () => await OnExportDataRequestedAsync();
+                vm.ImportDataRequested += async () => await OnImportDataRequestedAsync();
+                vm.DeleteAllChatsRequested += async () => await OnDeleteAllChatsRequestedAsync();
+                vm.DeleteModelRequested += async (model) => await OnDeleteModelRequestedAsync(vm, model);
+                vm.DownloadModelRequested += async (model) => await OnDownloadModelRequestedAsync(vm, model);
+            }
+
             Loaded += (_, _) =>
             {
                 AnimateOpen();
@@ -30,9 +42,77 @@ namespace BunBot.App.Views.Settings
             };
         }
 
-        // ──────────────────────────────────────────────
+        #region Settings Actions
+
+        private async Task OnExportDataRequestedAsync()
+        {
+            var dlg = new SaveFileDialog
+            {
+                Title = "Export chats",
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                FileName = "bunbot-export.json"
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                var chatService = ServiceLocator.Get<ChatService>();
+                var chats = await chatService.GetAllChatsAsync();
+                var json = JsonSerializer.Serialize(chats);
+                await File.WriteAllTextAsync(dlg.FileName, json);
+            }
+        }
+
+        private async Task OnImportDataRequestedAsync()
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "BunBot - Import chats",
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*"
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                var json = await File.ReadAllTextAsync(dlg.FileName);
+                var imported = JsonSerializer.Deserialize<IEnumerable<Chat>>(json);
+
+                if (imported is not null)
+                {
+                    var repo = ServiceLocator.Get<IChatRepository>();
+                    foreach (var c in imported)
+                    {
+                        await repo.AddAsync(c);
+                    }
+                }
+
+            }
+        }
+
+        private async Task OnDeleteAllChatsRequestedAsync()
+        {
+            var res = MessageBox.Show(this, "Delete all chats? This cannot be undone.", "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (res == MessageBoxResult.Yes)
+            {
+                await ServiceLocator.Get<ChatService>().DeleteAllChatsAsync();
+            }
+        }
+
+        private async Task OnDeleteModelRequestedAsync(SettingsViewModel vm, ModelMetadata model)
+        {
+            var res = MessageBox.Show(this, $"Delete model '{model.Name}'?", "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (res == MessageBoxResult.Yes)
+            {
+                await vm.ConfirmDeleteModelAsync(model);
+            }
+        }
+
+        private async Task OnDownloadModelRequestedAsync(SettingsViewModel vm, ModelMetadata model)
+        {
+            // TODO: Make implmenetation on this after adding the default folder path for registering models
+        }
+
+        #endregion
+
+        #region Open / Close Events & Properites
+
         //  Open / Close animations
-        // ──────────────────────────────────────────────
         private void AnimateOpen()
         {
             var card = (Border)Content;
@@ -61,10 +141,7 @@ namespace BunBot.App.Views.Settings
             CardTranslate.BeginAnimation(TranslateTransform.YProperty, slide);
         }
 
-        // ──────────────────────────────────────────────
-        //  Custom routed event — MainWindow listens to
-        //  this to fade out the scrim at the right time
-        // ──────────────────────────────────────────────
+        //  Custom routed event — MainWindow listens this to fade out the scrim at the right time
         public static readonly RoutedEvent ClosingAnimationCompleteEvent =
             EventManager.RegisterRoutedEvent(
                 "ClosingAnimationComplete",
@@ -78,9 +155,10 @@ namespace BunBot.App.Views.Settings
             remove => RemoveHandler(ClosingAnimationCompleteEvent, value);
         }
 
-        // ──────────────────────────────────────────────
-        //  Tab navigation
-        // ──────────────────────────────────────────────
+        #endregion
+
+        #region Tab navigation
+
         private void NavGeneral_Click(object sender, RoutedEventArgs e)
             => SelectTab(NavGeneral);
 
@@ -107,6 +185,7 @@ namespace BunBot.App.Views.Settings
             TabAbout.Visibility = navBtn == NavAbout ? Visibility.Visible : Visibility.Collapsed;
 
         }
+
 
         // Sub-page navigation
         // Called by ModelsTab via events
@@ -163,7 +242,15 @@ namespace BunBot.App.Views.Settings
             ContentGrid.ColumnDefinitions[1].Width = new GridLength(32);
         }
 
+        #endregion
+
+        #region Help Function
+
         //  Animation factory
+
+        //  M3 animation: 400ms, cubic-bezier(0.2, 0, 0, 1)
+        private const double Duration = 0.4;
+        private static readonly KeySpline M3 = new(0.2, 0, 0, 1);
         private static DoubleAnimationUsingKeyFrames Anim(double from, double to)
         {
             var a = new DoubleAnimationUsingKeyFrames();
@@ -175,5 +262,8 @@ namespace BunBot.App.Views.Settings
                 M3));
             return a;
         }
+
+        #endregion
+
     }
 }

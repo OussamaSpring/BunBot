@@ -1,4 +1,5 @@
 ﻿using BunBot.App.Views.Settings;
+using BunBot.ViewModels;
 using System.Windows;
 
 namespace BunBot.App.Views
@@ -8,18 +9,25 @@ namespace BunBot.App.Views
     /// </summary>
     public partial class MainWindow : Window
     {
+        private MainViewModel _mainViewModel;
         public MainWindow()
         {
             InitializeComponent();
+
+            _mainViewModel = ServiceLocator.Get<MainViewModel>();
+
+            DataContext = _mainViewModel;
+
+            _mainViewModel.SettingsWindowRequested += OpenSettingsWindow;
         }
 
-
-        private void RippleButton_Click(object sender, RoutedEventArgs e)
+        private void OpenSettingsWindow()
         {
-            SettingsWindow settingsWindow = new SettingsWindow();
+            var settingsWindow = new SettingsWindow
+            {
+                Owner = this
+            };
             settingsWindow.Show();
         }
-
-
     }
 }

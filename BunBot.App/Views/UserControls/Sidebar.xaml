@@ -71,6 +71,7 @@
                 <!--  Hamburger toggle  -->
                 <controls:RippleButton
                     Grid.Column="2"
+                    Margin="4,0,0,0"
                     VerticalAlignment="Center"
                     Click="HamburgerButton_Click"
                     PackIconKind="Menu"
@@ -82,6 +83,7 @@
             <controls:RippleButton
                 x:Name="NewChatExpanded"
                 Grid.Row="2"
+                Height="40px"
                 HorizontalAlignment="Stretch"
                 Command="{Binding NewChatCommand, ElementName=Root}"
                 PackIconKind="Plus"
@@ -103,6 +105,7 @@
             <controls:RippleButton
                 x:Name="SearchExpanded"
                 Grid.Row="4"
+                Height="40px"
                 HorizontalAlignment="Stretch"
                 Command="{Binding SearchCommand, ElementName=Root}"
                 PackIconKind="Magnify"
@@ -151,8 +154,8 @@
             <controls:RippleButton
                 x:Name="SettingsExpanded"
                 Grid.Row="10"
-                Width="288px"
-                HorizontalAlignment="Center"
+                Height="40px"
+                HorizontalAlignment="Stretch"
                 Command="{Binding SettingsCommand, ElementName=Root}"
                 PackIconKind="CogOutline"
                 Style="{DynamicResource TextSquareButton}"
@@ -167,10 +170,6 @@
                 PackIconKind="CogOutline"
                 Style="{DynamicResource StandardRoundIconButton}"
                 Visibility="Collapsed" />
-
-
-
-
         </Grid>
     </Border>
 </UserControl>
