@@ -13,23 +13,25 @@
     Background="{DynamicResource SurfaceBrush}"
     mc:Ignorable="d">
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+    <materialDesign:DialogHost Identifier="RootDialog" DialogTheme="Inherit">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-        <uc:Sidebar x:Name="SideBar" Grid.Column="0" SettingsCommand="{Binding OpenSettingsCommand}" />
+            <uc:Sidebar x:Name="SideBar" Grid.Column="0" SettingsCommand="{Binding OpenSettingsCommand}" />
 
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <uc:TopBar Grid.Row="0" />
+                <uc:TopBar Grid.Row="0" />
+
+            </Grid>
 
         </Grid>
-
-    </Grid>
+    </materialDesign:DialogHost>
 </Window>

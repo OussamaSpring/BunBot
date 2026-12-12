@@ -102,10 +102,11 @@
                                                      Width="20"
                                                      Height="20"
                                                      Foreground="{TemplateBinding Foreground}"
+                                                     Visibility="Collapsed"
                                                      x:Name="PART_PackIcon"/>
                             <Viewbox x:Name="PART_SvgIcon"
                                      Width="20" Height="20"
-                                     Visibility="Collapsed">
+                                     Visibility="Visible">
                                 <Path Data="{TemplateBinding IconData}"
                                       Fill="{TemplateBinding Foreground}"
                                       Stretch="Uniform"/>
@@ -173,6 +174,11 @@
                         Value="0"/>
             </Trigger>
 
+            <!-- ── SVG IconData overrides PackIcon ── -->
+            <Trigger Property="IconData" Value="{x:Null}">
+                <Setter TargetName="PART_SvgIcon" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="PART_PackIcon" Property="Visibility" Value="Visible"/>
+            </Trigger>
 
         </ControlTemplate.Triggers>
     </ControlTemplate>

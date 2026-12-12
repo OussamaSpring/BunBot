@@ -94,6 +94,19 @@ namespace BunBot.App.Controls
             set => SetValue(IsToggledProperty, value);
         }
 
+        public static readonly DependencyProperty IsToggleButtonProperty =
+            DependencyProperty.Register(
+                nameof(IsToggleButton),
+                typeof(bool),
+                typeof(RippleButton),
+                new PropertyMetadata(false));
+
+        public bool IsToggleButton
+        {
+            get => (bool)GetValue(IsToggleButtonProperty);
+            set => SetValue(IsToggleButtonProperty, value);
+        }
+
 
         // ──────────────────────────────────────────────
         //  Template parts
@@ -148,7 +161,7 @@ namespace BunBot.App.Controls
             {
                 // Show icon if either IconData (SVG) or PackIconKind is set
                 bool hasIconData = IconData is Geometry;
-                bool hasPackIcon = PackIconKind != PackIconKind.HelpCircle || PackIconKind != (PackIconKind)GetValue(PackIconKindProperty);
+                bool hasPackIcon = PackIconKind != PackIconKind.HelpCircle;
 
                 IconVisibility = (hasIconData || hasPackIcon)
                     ? Visibility.Visible
@@ -161,8 +174,8 @@ namespace BunBot.App.Controls
         // ──────────────────────────────────────────────
         protected override void OnClick()
         {
-            // Flip toggle state on click if it was toggled
-            IsToggled = !IsToggled;
+            if (IsToggleButton)
+                IsToggled = !IsToggled;
 
             PlayRipple();
             base.OnClick();

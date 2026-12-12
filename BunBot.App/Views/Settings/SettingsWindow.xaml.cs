@@ -1,8 +1,10 @@
 ﻿using BunBot.App.Controls;
+using BunBot.App.Views.Dialogs;
 using BunBot.Data.Repositories.Interfaces;
 using BunBot.Models;
 using BunBot.Services.Chat;
 using BunBot.ViewModels;
+using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
 using System.IO;
 using System.Text.Json;
@@ -87,19 +89,21 @@ namespace BunBot.App.Views.Settings
 
         private async Task OnDeleteAllChatsRequestedAsync()
         {
-            var res = MessageBox.Show(this, "Delete all chats? This cannot be undone.", "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (res == MessageBoxResult.Yes)
+            var res = await DialogHost.Show(new DeleteAllChatsDialog(), "SettingsDialog");
+            if (res is string s && s == "DeleteAll")
             {
                 await ServiceLocator.Get<ChatService>().DeleteAllChatsAsync();
+                await ServiceLocator.Get<MainViewModel>().Sidebar.LoadChatsAsync();
             }
         }
 
         private async Task OnDeleteModelRequestedAsync(SettingsViewModel vm, ModelMetadata model)
         {
-            var res = MessageBox.Show(this, $"Delete model '{model.Name}'?", "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (res == MessageBoxResult.Yes)
+            var res = await DialogHost.Show(new DeleteInstalledModelDialog(model.Name), "SettingsDialog");
+            if (res is string s && s == "Delete")
             {
                 await vm.ConfirmDeleteModelAsync(model);
+                await ServiceLocator.Get<MainViewModel>().ModelSelector.LoadInstalledModelsAsync();
             }
         }
 

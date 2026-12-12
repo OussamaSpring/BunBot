@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:BunBot.App.Controls"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:subpages="clr-namespace:BunBot.App.Views.Settings.SubPages"
     xmlns:tabs="clr-namespace:BunBot.App.Views.Settings.Tabs"
     Width="600"
@@ -22,7 +23,8 @@
             <TranslateTransform x:Name="CardTranslate" Y="24" />
         </Border.RenderTransform>
 
-        <Grid Margin="16">
+        <materialDesign:DialogHost Identifier="SettingsDialog" DialogTheme="Inherit">
+            <Grid Margin="16">
             <Grid.RowDefinitions>
                 <!--  Heading: 48px  -->
                 <RowDefinition Height="48" />
@@ -191,6 +193,7 @@
 
                 </Grid>
             </Grid>
-        </Grid>
+            </Grid>
+        </materialDesign:DialogHost>
     </Border>
 </Window>
