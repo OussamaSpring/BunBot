@@ -43,7 +43,7 @@
                             ModelName="{Binding Name}"
                             ModelSize="{Binding Size}"
                             Rating="{Binding Rating}"
-                            ShowDescription="{Binding ShowDescription, ElementName=Root}" />
+                            ShowDescription="{Binding ShowDescription, RelativeSource={RelativeSource AncestorType={x:Type local:InstalledModelsPage}}}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

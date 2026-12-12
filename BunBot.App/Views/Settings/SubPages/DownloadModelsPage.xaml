@@ -104,11 +104,12 @@
                             DownloadProgress="{Binding DownloadProgress}"
                             DownloadStatusText="{Binding DownloadStatusText}"
                             FileSize="{Binding FileSize}"
+                            IsAlreadyDownloaded="{Binding IsAlreadyDownloaded}"
                             IsDownloading="{Binding IsDownloading}"
                             ModelName="{Binding Name}"
                             ModelSize="{Binding Size}"
                             Rating="{Binding Rating}"
-                            ShowDescription="{Binding ShowDescription, ElementName=Root}" />
+                            ShowDescription="{Binding ShowDescription, RelativeSource={RelativeSource AncestorType={x:Type local:DownloadModelsPage}}}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

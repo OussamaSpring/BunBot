@@ -27,8 +27,9 @@ namespace BunBot.App.Views.Settings.SubPages
         private void UpdateActionButtons()
         {
             DeleteBtn.Visibility = Action == ModelCardAction.Delete ? Visibility.Visible : Visibility.Collapsed;
-            DownloadBtn.Visibility = Action == ModelCardAction.Download && !IsDownloading ? Visibility.Visible : Visibility.Collapsed;
+            DownloadBtn.Visibility = Action == ModelCardAction.Download && !IsDownloading && !IsAlreadyDownloaded ? Visibility.Visible : Visibility.Collapsed;
             CancelDownloadBtn.Visibility = Action == ModelCardAction.Download && IsDownloading ? Visibility.Visible : Visibility.Collapsed;
+            DownloadedBadge.Visibility = Action == ModelCardAction.Download && !IsDownloading && IsAlreadyDownloaded ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // ── Commands ──
@@ -80,6 +81,16 @@ namespace BunBot.App.Views.Settings.SubPages
         {
             get => (bool)GetValue(IsDownloadingProperty);
             set => SetValue(IsDownloadingProperty, value);
+        }
+
+        public static readonly DependencyProperty IsAlreadyDownloadedProperty =
+            DependencyProperty.Register(nameof(IsAlreadyDownloaded), typeof(bool),
+                typeof(ModelCard), new PropertyMetadata(false, OnActionChanged));
+
+        public bool IsAlreadyDownloaded
+        {
+            get => (bool)GetValue(IsAlreadyDownloadedProperty);
+            set => SetValue(IsAlreadyDownloadedProperty, value);
         }
 
         public static readonly DependencyProperty DownloadProgressProperty =

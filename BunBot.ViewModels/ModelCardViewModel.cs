@@ -7,6 +7,7 @@ namespace BunBot.ViewModels
     public class ModelCardViewModel : ObservableObject
     {
         private bool _isDownloading;
+        private bool _isAlreadyDownloaded;
         private double _downloadProgress;
         private string _downloadStatusText = string.Empty;
 
@@ -21,6 +22,12 @@ namespace BunBot.ViewModels
         {
             get => _isDownloading;
             set => SetProperty(ref _isDownloading, value);
+        }
+
+        public bool IsAlreadyDownloaded
+        {
+            get => _isAlreadyDownloaded;
+            set => SetProperty(ref _isAlreadyDownloaded, value);
         }
 
         public double DownloadProgress

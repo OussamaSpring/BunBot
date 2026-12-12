@@ -43,7 +43,18 @@ public class ModelSelectorViewModel : BaseViewModel
         foreach (var model in models)
             InstalledModels.Add(model);
 
-        ActiveModel = await _registry.GetActiveModelAsync();
+        var savedActive = await _registry.GetActiveModelAsync();
+        var active = savedActive != null
+            ? InstalledModels.FirstOrDefault(m => m.Id == savedActive.Id)
+            : null;
+
+        if (active == null && InstalledModels.Count > 0)
+        {
+            active = InstalledModels[0];
+            await _registry.SetActiveModelAsync(active.Id);
+        }
+
+        ActiveModel = active;
     }
 
     private async Task SelectModelAsync(ModelMetadata model)

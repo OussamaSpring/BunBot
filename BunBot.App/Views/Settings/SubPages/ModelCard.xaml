@@ -150,6 +150,24 @@
                 Style="{DynamicResource StandardRoundIconButton}"
                 Visibility="Collapsed" />
 
+            <!--  Downloaded indicator — visible when Action=Download and already downloaded  -->
+            <Border
+                x:Name="DownloadedBadge"
+                Grid.Column="1"
+                Width="40"
+                Height="40"
+                VerticalAlignment="Center"
+                ToolTip="Already downloaded"
+                Visibility="Collapsed">
+                <materialDesign:PackIcon
+                    Width="22"
+                    Height="22"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Kind="CheckCircleOutline" />
+            </Border>
+
         </Grid>
 
     </Border>

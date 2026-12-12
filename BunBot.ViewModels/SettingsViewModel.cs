@@ -100,6 +100,7 @@ public class SettingsViewModel : BaseViewModel
     public event Action<ModelMetadata>? DeleteModelRequested;
     public event Action<ModelMetadata>? DownloadModelRequested;
     public event Action? ChangeModelsDirectoryRequested;
+    public event Action? InstalledModelsChanged;
 
     #endregion
 
@@ -223,6 +224,10 @@ public class SettingsViewModel : BaseViewModel
             const string catalogUrl = "https://raw.githubusercontent.com/OussamaSpring/BunBot/main/bunbot-catalog.json";
             try
             {
+                var installedIds = (await _modelRegistry.GetInstalledModelsAsync())
+                    .Select(m => m.Id)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
                 var models = await _modelRegistry.FetchRemoteCatalogAsync(catalogUrl);
                 RemoteModels.Clear();
                 FilteredRemoteModels.Clear();
@@ -231,7 +236,7 @@ public class SettingsViewModel : BaseViewModel
                 {
                     RemoteModels.Add(m);
                     FilteredRemoteModels.Add(m);
-                    RemoteModelCards.Add(CreateCard(m, isInstalled: false));
+                    RemoteModelCards.Add(CreateCard(m, isInstalled: false, isAlreadyDownloaded: installedIds.Contains(m.Id)));
                 }
             }
             catch
@@ -248,11 +253,18 @@ public class SettingsViewModel : BaseViewModel
         var card = InstalledModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
         if (card != null)
             InstalledModelCards.Remove(card);
+        var remoteCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+        if (remoteCard != null)
+            remoteCard.IsAlreadyDownloaded = false;
+        InstalledModelsChanged?.Invoke();
     }
 
     public async Task DownloadModelAsync(ModelMetadata model)
     {
         if (string.IsNullOrWhiteSpace(model.DownloadUrl) || _activeDownloads.ContainsKey(model.Id))
+            return;
+
+        if (await _modelRegistry.GetModelByIdAsync(model.Id) is { IsDownloaded: true })
             return;
 
         var cts = new CancellationTokenSource();
@@ -286,7 +298,13 @@ public class SettingsViewModel : BaseViewModel
         try
         {
             await _modelDownloader.DownloadModelAsync(model, model.DownloadUrl, progress, cts.Token);
+            if (await _modelRegistry.GetActiveModelAsync() == null)
+                await _modelRegistry.SetActiveModelAsync(model.Id);
             await LoadInstalledModelsAsync();
+            var completedCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+            if (completedCard != null)
+                completedCard.IsAlreadyDownloaded = true;
+            InstalledModelsChanged?.Invoke();
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -358,7 +376,7 @@ public class SettingsViewModel : BaseViewModel
             cts.Cancel();
     }
 
-    private ModelCardViewModel CreateCard(ModelMetadata model, bool isInstalled)
+    private ModelCardViewModel CreateCard(ModelMetadata model, bool isInstalled, bool isAlreadyDownloaded = false)
     {
         var card = new ModelCardViewModel
         {
@@ -368,10 +386,17 @@ public class SettingsViewModel : BaseViewModel
             Description = model.Description,
             Rating = string.IsNullOrWhiteSpace(model.Rating) ? "—" : model.Rating,
             FileSize = model.SizeBytes > 0 ? model.FormattedSize : string.Empty,
+            IsAlreadyDownloaded = isAlreadyDownloaded,
             DeleteCommand = isInstalled ? new RelayCommand(() => DeleteModelRequested?.Invoke(model)) : null,
-            DownloadCommand = !isInstalled ? new RelayCommand(() => DownloadModelRequested?.Invoke(model)) : null,
             CancelDownloadCommand = !isInstalled ? new RelayCommand(() => CancelDownload(model.Id)) : null
         };
+
+        if (!isInstalled)
+        {
+            card.DownloadCommand = new RelayCommand(
+                () => DownloadModelRequested?.Invoke(model),
+                () => !card.IsAlreadyDownloaded);
+        }
 
         if (!isInstalled && _activeDownloadStates.TryGetValue(model.Id, out var state))
         {
