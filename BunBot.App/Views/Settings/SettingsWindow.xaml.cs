@@ -1,13 +1,10 @@
 ﻿using BunBot.App.Controls;
 using BunBot.App.Views.Dialogs;
-using BunBot.Data.Repositories.Interfaces;
 using BunBot.Models;
 using BunBot.Services.Chat;
 using BunBot.ViewModels;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
-using System.IO;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -17,25 +14,46 @@ namespace BunBot.App.Views.Settings
 {
     public partial class SettingsWindow : Window
     {
-
-        // Which nav item is selected
+        private bool _isCompact;
+        private readonly SettingsViewModel _vm;
         private RippleButton? _activeNavButton;
 
-        public SettingsWindow()
+        public SettingsWindow() : this(isCompact: false)
         {
+        }
+
+        public SettingsWindow(bool isCompact)
+        {
+            _isCompact = isCompact;
             InitializeComponent();
-            DataContext = ServiceLocator.Get<SettingsViewModel>();
 
-            if (DataContext is SettingsViewModel vm)
+            _vm = ServiceLocator.Get<SettingsViewModel>();
+            DataContext = _vm;
+
+            ApplyResponsiveLayout();
+
+            RootCard.SizeChanged += (_, _) =>
             {
-                vm.CloseRequested += () => CloseButton_Click(this, new RoutedEventArgs());
+                RootCard.Clip = new RectangleGeometry(
+                    new Rect(0, 0, RootCard.ActualWidth, RootCard.ActualHeight), 28, 28);
+            };
 
-                vm.ExportDataRequested += async () => await OnExportDataRequestedAsync();
-                vm.ImportDataRequested += async () => await OnImportDataRequestedAsync();
-                vm.DeleteAllChatsRequested += async () => await OnDeleteAllChatsRequestedAsync();
-                vm.DeleteModelRequested += async (model) => await OnDeleteModelRequestedAsync(vm, model);
-                vm.DownloadModelRequested += async (model) => await OnDownloadModelRequestedAsync(vm, model);
-            }
+            _vm.CloseRequested += OnCloseRequested;
+            _vm.ExportDataRequested += OnExportDataRequested;
+            _vm.ImportDataRequested += OnImportDataRequested;
+            _vm.DeleteAllChatsRequested += OnDeleteAllChatsRequested;
+            _vm.DeleteModelRequested += OnDeleteModelRequested;
+            _vm.DownloadModelRequested += OnDownloadModelRequested;
+
+            Closed += (_, _) =>
+            {
+                _vm.CloseRequested -= OnCloseRequested;
+                _vm.ExportDataRequested -= OnExportDataRequested;
+                _vm.ImportDataRequested -= OnImportDataRequested;
+                _vm.DeleteAllChatsRequested -= OnDeleteAllChatsRequested;
+                _vm.DeleteModelRequested -= OnDeleteModelRequested;
+                _vm.DownloadModelRequested -= OnDownloadModelRequested;
+            };
 
             Loaded += (_, _) =>
             {
@@ -43,6 +61,59 @@ namespace BunBot.App.Views.Settings
                 SelectTab(NavGeneral);
             };
         }
+
+        public void SetCompactMode(bool isCompact)
+        {
+            if (_isCompact == isCompact)
+                return;
+
+            _isCompact = isCompact;
+
+            // Keep sub-page header full-width if a sub-page is currently open
+            if (PageInstalled.Visibility == Visibility.Visible || PageDownload.Visibility == Visibility.Visible)
+            {
+                Width = _isCompact ? 320 : 600;
+                Height = 480;
+                PageInstalled.ShowDescription = !_isCompact;
+                PageDownload.ShowDescription = !_isCompact;
+                return;
+            }
+
+            ApplyResponsiveLayout();
+        }
+
+        private void ApplyResponsiveLayout()
+        {
+            if (_isCompact)
+            {
+                Width = 320;
+                Height = 480;
+                NavPanel.Visibility = Visibility.Collapsed;
+                NavColumn.Width = new GridLength(0);
+                GapColumn.Width = new GridLength(0);
+                TopTabsBar.Visibility = Visibility.Visible;
+                PageInstalled.ShowDescription = false;
+                PageDownload.ShowDescription = false;
+            }
+            else
+            {
+                Width = 600;
+                Height = 480;
+                NavPanel.Visibility = Visibility.Visible;
+                NavColumn.Width = new GridLength(176);
+                GapColumn.Width = new GridLength(32);
+                TopTabsBar.Visibility = Visibility.Collapsed;
+                PageInstalled.ShowDescription = true;
+                PageDownload.ShowDescription = true;
+            }
+        }
+
+        private void OnCloseRequested() => CloseButton_Click(this, new RoutedEventArgs());
+        private async void OnExportDataRequested() => await OnExportDataRequestedAsync();
+        private async void OnImportDataRequested() => await OnImportDataRequestedAsync();
+        private async void OnDeleteAllChatsRequested() => await OnDeleteAllChatsRequestedAsync();
+        private async void OnDeleteModelRequested(ModelMetadata model) => await OnDeleteModelRequestedAsync(_vm, model);
+        private async void OnDownloadModelRequested(ModelMetadata model) => await OnDownloadModelRequestedAsync(_vm, model);
 
         #region Settings Actions
 
@@ -56,10 +127,7 @@ namespace BunBot.App.Views.Settings
             };
             if (dlg.ShowDialog() == true)
             {
-                var chatService = ServiceLocator.Get<ChatService>();
-                var chats = await chatService.GetAllChatsAsync();
-                var json = JsonSerializer.Serialize(chats);
-                await File.WriteAllTextAsync(dlg.FileName, json);
+                await ServiceLocator.Get<DataTransferService>().ExportChatsAsync(dlg.FileName);
             }
         }
 
@@ -72,18 +140,8 @@ namespace BunBot.App.Views.Settings
             };
             if (dlg.ShowDialog() == true)
             {
-                var json = await File.ReadAllTextAsync(dlg.FileName);
-                var imported = JsonSerializer.Deserialize<IEnumerable<Chat>>(json);
-
-                if (imported is not null)
-                {
-                    var repo = ServiceLocator.Get<IChatRepository>();
-                    foreach (var c in imported)
-                    {
-                        await repo.AddAsync(c);
-                    }
-                }
-
+                await ServiceLocator.Get<DataTransferService>().ImportChatsAsync(dlg.FileName);
+                await ServiceLocator.Get<MainViewModel>().Sidebar.LoadChatsAsync();
             }
         }
 
@@ -109,7 +167,14 @@ namespace BunBot.App.Views.Settings
 
         private async Task OnDownloadModelRequestedAsync(SettingsViewModel vm, ModelMetadata model)
         {
-            // TODO: Make implmenetation on this after adding the default folder path for registering models
+            var sizeText = model.SizeBytes > 0 ? model.FormattedSize : string.Empty;
+            var dialog = new DownloadModelDialog(model.Name, model.ParameterSize, sizeText);
+            var res = await DialogHost.Show(dialog, "SettingsDialog");
+            if (res is string s && s == "Download")
+            {
+                await vm.DownloadModelAsync(model);
+                await ServiceLocator.Get<MainViewModel>().ModelSelector.LoadInstalledModelsAsync();
+            }
         }
 
         #endregion
@@ -188,16 +253,45 @@ namespace BunBot.App.Views.Settings
             TabData.Visibility = navBtn == NavData ? Visibility.Visible : Visibility.Collapsed;
             TabAbout.Visibility = navBtn == NavAbout ? Visibility.Visible : Visibility.Collapsed;
 
+            UpdateTopTabIndicator(navBtn);
+        }
+
+        private void UpdateTopTabIndicator(RippleButton activeBtn)
+        {
+            var primary = (Brush)FindResource("PrimaryBrush");
+            var onSurface = (Brush)FindResource("OnSurfaceBrush");
+            var onSurfaceVariant = (Brush)FindResource("OnSurfaceVariantBrush");
+
+            var tabs = new[]
+            {
+                (NavGeneral, TopTabGeneralBorder, TopTabGeneralText),
+                (NavModels, TopTabModelsBorder, TopTabModelsText),
+                (NavData, TopTabDataBorder, TopTabDataText),
+                (NavAbout, TopTabAboutBorder, TopTabAboutText),
+            };
+
+            foreach (var (btn, border, text) in tabs)
+            {
+                bool active = btn == activeBtn;
+                border.BorderBrush = active ? primary : Brushes.Transparent;
+                text.Foreground = active ? onSurface : onSurfaceVariant;
+            }
         }
 
 
         // Sub-page navigation
         // Called by ModelsTab via events
         private void TabModels_InstalledRequested(object sender, RoutedEventArgs e)
-            => OpenSubPage(PageInstalled, (TranslateTransform?)PageInstalled.RenderTransform ?? new TranslateTransform(), "Installed models");
+        {
+            _vm.NavigateModelsSubPageCommand.Execute(ModelsSubPage.Installed);
+            OpenSubPage(PageInstalled, (TranslateTransform?)PageInstalled.RenderTransform ?? new TranslateTransform(), "Installed models");
+        }
 
         private void TabModels_DownloadRequested(object sender, RoutedEventArgs e)
-            => OpenSubPage(PageDownload, (TranslateTransform?)PageDownload.RenderTransform ?? new TranslateTransform(), "Download models");
+        {
+            _vm.NavigateModelsSubPageCommand.Execute(ModelsSubPage.Download);
+            OpenSubPage(PageDownload, (TranslateTransform?)PageDownload.RenderTransform ?? new TranslateTransform(), "Download models");
+        }
 
         private void OpenSubPage(UIElement page, TranslateTransform translate, string title)
         {
@@ -206,12 +300,11 @@ namespace BunBot.App.Views.Settings
             SubPageHeader.Visibility = Visibility.Visible;
             SubPageTitle.Text = title;
 
-            // Collapse left nav
+            // Collapse nav & top tabs
             NavPanel.Visibility = Visibility.Collapsed;
+            TopTabsBar.Visibility = Visibility.Collapsed;
             NavColumn.Width = new GridLength(0);
-
-            // Remove the gap between nav and content
-            ContentGrid.ColumnDefinitions[1].Width = new GridLength(0);
+            GapColumn.Width = new GridLength(0);
 
             // Slide in
             page.Visibility = Visibility.Visible;
@@ -231,9 +324,17 @@ namespace BunBot.App.Views.Settings
             TitleText.Visibility = Visibility.Visible;
             SubPageHeader.Visibility = Visibility.Collapsed;
 
-            // Restore nav
-            NavPanel.Visibility = Visibility.Visible;
-            NavColumn.Width = new GridLength(176);
+            // Restore nav for active layout mode
+            if (_isCompact)
+            {
+                TopTabsBar.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                NavPanel.Visibility = Visibility.Visible;
+                NavColumn.Width = new GridLength(176);
+                GapColumn.Width = new GridLength(32);
+            }
         }
 
         private void CloseSubPage(UIElement page, TranslateTransform translate)
@@ -241,9 +342,6 @@ namespace BunBot.App.Views.Settings
             var anim = Anim(0, 600);
             anim.Completed += (_, _) => page.Visibility = Visibility.Collapsed;
             translate.BeginAnimation(TranslateTransform.XProperty, anim);
-
-            // Restore the gap between nav and content
-            ContentGrid.ColumnDefinitions[1].Width = new GridLength(32);
         }
 
         #endregion

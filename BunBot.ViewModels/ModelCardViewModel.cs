@@ -1,15 +1,35 @@
-﻿using System.Windows.Input;
+﻿using BunBot.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
+using System.Windows.Input;
 
 namespace BunBot.ViewModels
 {
-    public class ModelCardViewModel
+    public class ModelCardViewModel : ObservableObject
     {
+        private bool _isDownloading;
+        private double _downloadProgress;
+
+        public ModelMetadata? Model { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Size { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Rating { get; set; } = string.Empty;
         public string FileSize { get; set; } = string.Empty;
+
+        public bool IsDownloading
+        {
+            get => _isDownloading;
+            set => SetProperty(ref _isDownloading, value);
+        }
+
+        public double DownloadProgress
+        {
+            get => _downloadProgress;
+            set => SetProperty(ref _downloadProgress, value);
+        }
+
         public ICommand? DeleteCommand { get; set; }
         public ICommand? DownloadCommand { get; set; }
+        public ICommand? CancelDownloadCommand { get; set; }
     }
 }

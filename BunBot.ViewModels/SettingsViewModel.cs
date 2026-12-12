@@ -59,6 +59,10 @@ public class SettingsViewModel : BaseViewModel
     public ObservableCollection<ModelMetadata> InstalledModels { get; } = new();
     public ObservableCollection<ModelMetadata> RemoteModels { get; } = new();
     public ObservableCollection<ModelMetadata> FilteredRemoteModels { get; } = new();
+    public ObservableCollection<ModelCardViewModel> InstalledModelCards { get; } = new();
+    public ObservableCollection<ModelCardViewModel> RemoteModelCards { get; } = new();
+
+    private readonly Dictionary<string, CancellationTokenSource> _activeDownloads = new();
 
     #endregion
 
@@ -158,24 +162,30 @@ public class SettingsViewModel : BaseViewModel
     {
         var models = await _modelRegistry.GetInstalledModelsAsync();
         InstalledModels.Clear();
-        foreach (var m in models) InstalledModels.Add(m);
+        InstalledModelCards.Clear();
+        foreach (var m in models)
+        {
+            InstalledModels.Add(m);
+            InstalledModelCards.Add(CreateCard(m, isInstalled: true));
+        }
     }
 
     private async Task LoadRemoteModelsAsync()
     {
         await RunBusyAsync("Fetching catalog...", async () =>
         {
-            // Replace with your hosted catalog URL
             const string catalogUrl = "https://your-cdn.com/bunbot-catalog.json";
             try
             {
                 var models = await _modelRegistry.FetchRemoteCatalogAsync(catalogUrl);
                 RemoteModels.Clear();
                 FilteredRemoteModels.Clear();
+                RemoteModelCards.Clear();
                 foreach (var m in models)
                 {
                     RemoteModels.Add(m);
                     FilteredRemoteModels.Add(m);
+                    RemoteModelCards.Add(CreateCard(m, isInstalled: false));
                 }
             }
             catch
@@ -189,6 +199,78 @@ public class SettingsViewModel : BaseViewModel
     {
         await _modelDownloader.DeleteModelAsync(model.Id);
         InstalledModels.Remove(model);
+        var card = InstalledModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+        if (card != null)
+            InstalledModelCards.Remove(card);
+    }
+
+    public async Task DownloadModelAsync(ModelMetadata model)
+    {
+        if (string.IsNullOrWhiteSpace(model.DownloadUrl) || _activeDownloads.ContainsKey(model.Id))
+            return;
+
+        var card = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+        var cts = new CancellationTokenSource();
+        _activeDownloads[model.Id] = cts;
+
+        if (card != null)
+        {
+            card.IsDownloading = true;
+            card.DownloadProgress = 0;
+        }
+
+        var progress = new Progress<double>(pct =>
+        {
+            if (card != null)
+                card.DownloadProgress = pct;
+        });
+
+        try
+        {
+            await _modelDownloader.DownloadModelAsync(model, model.DownloadUrl, progress, cts.Token);
+            await LoadInstalledModelsAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Partial file cleaned up by ModelDownloader
+        }
+        finally
+        {
+            _activeDownloads.Remove(model.Id);
+            cts.Dispose();
+            if (card != null)
+            {
+                card.IsDownloading = false;
+                card.DownloadProgress = 0;
+            }
+        }
+    }
+
+    private void CancelDownload(string modelId)
+    {
+        if (_activeDownloads.TryGetValue(modelId, out var cts))
+            cts.Cancel();
+    }
+
+    private ModelCardViewModel CreateCard(ModelMetadata model, bool isInstalled)
+    {
+        var card = new ModelCardViewModel
+        {
+            Model = model,
+            Name = model.Name,
+            Size = string.IsNullOrWhiteSpace(model.ParameterSize) ? "GGUF" : model.ParameterSize,
+            Description = model.Description,
+            Rating = string.IsNullOrWhiteSpace(model.Rating) ? "—" : model.Rating,
+            FileSize = model.SizeBytes > 0 ? model.FormattedSize : string.Empty,
+            DeleteCommand = isInstalled ? new RelayCommand(() => DeleteModelRequested?.Invoke(model)) : null,
+            DownloadCommand = !isInstalled ? new RelayCommand(() => DownloadModelRequested?.Invoke(model)) : null,
+            CancelDownloadCommand = !isInstalled ? new RelayCommand(() => CancelDownload(model.Id)) : null
+        };
+
+        if (_activeDownloads.ContainsKey(model.Id))
+            card.IsDownloading = true;
+
+        return card;
     }
 
     private void FilterRemoteModels(string query)

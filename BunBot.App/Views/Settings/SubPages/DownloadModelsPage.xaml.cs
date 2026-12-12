@@ -1,7 +1,9 @@
 ﻿using BunBot.ViewModels;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace BunBot.App.Views.Settings.SubPages
 {
@@ -19,28 +21,59 @@ namespace BunBot.App.Views.Settings.SubPages
             set => SetValue(ModelsProperty, value);
         }
 
+        public static readonly DependencyProperty ShowDescriptionProperty =
+            DependencyProperty.Register(nameof(ShowDescription), typeof(bool),
+                typeof(DownloadModelsPage), new PropertyMetadata(true));
+
+        public bool ShowDescription
+        {
+            get => (bool)GetValue(ShowDescriptionProperty);
+            set => SetValue(ShowDescriptionProperty, value);
+        }
+
         private static void OnModelsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var page = (DownloadModelsPage)d;
+            if (e.OldValue is INotifyCollectionChanged oldCollection)
+                oldCollection.CollectionChanged -= page.OnCollectionChanged;
+
             var list = e.NewValue as ObservableCollection<ModelCardViewModel> ?? [];
+            if (list is INotifyCollectionChanged newCollection)
+                newCollection.CollectionChanged += page.OnCollectionChanged;
 
             page._allModels = list;
-            page.ModelsList.ItemsSource = list;
-            page.UpdateCountLabel(list.Count);
+            page.ApplyFilter();
         }
 
         public DownloadModelsPage()
         {
             InitializeComponent();
+            UpdateCountLabel(0);
+        }
+
+        private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            ApplyFilter();
         }
 
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            var query = SearchBox.Text.Trim().ToLower();
+            ClearButton.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Collapsed : Visibility.Visible;
+            ApplyFilter();
+        }
+
+        private void ClearSearch_Click(object sender, MouseButtonEventArgs e)
+        {
+            SearchBox.Text = string.Empty;
+        }
+
+        private void ApplyFilter()
+        {
+            var query = SearchBox.Text.Trim();
             var filtered = string.IsNullOrEmpty(query)
                 ? _allModels
                 : new ObservableCollection<ModelCardViewModel>(
-                    _allModels.Where(m => m.Name.ToLower().Contains(query)));
+                    _allModels.Where(m => m.Name.Contains(query, StringComparison.OrdinalIgnoreCase)));
 
             ModelsList.ItemsSource = filtered;
             UpdateCountLabel(filtered.Count);

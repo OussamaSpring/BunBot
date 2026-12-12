@@ -13,7 +13,10 @@
     Background="{DynamicResource SurfaceBrush}"
     mc:Ignorable="d">
 
-    <materialDesign:DialogHost Identifier="RootDialog" DialogTheme="Inherit">
+    <materialDesign:DialogHost
+        DialogBackground="Transparent"
+        DialogTheme="Inherit"
+        Identifier="RootDialog">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -31,6 +34,16 @@
                 <uc:TopBar Grid.Row="0" />
 
             </Grid>
+
+            <!--  Modal scrim (shown when SettingsWindow or drawer is open)  -->
+            <Border
+                x:Name="ScrimOverlay"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Background="#000000"
+                IsHitTestVisible="True"
+                Opacity="0"
+                Visibility="Collapsed" />
 
         </Grid>
     </materialDesign:DialogHost>

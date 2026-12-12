@@ -41,7 +41,7 @@
                 Grid.Column="1"
                 Width="95"
                 Height="40"
-                Click="ExportButton_Click"
+                Command="{Binding ExportDataCommand}"
                 Style="{DynamicResource OutlinedRoundButton}"
                 Text="Export" />
 
@@ -78,7 +78,7 @@
                 Grid.Column="1"
                 Width="95"
                 Height="40"
-                Click="ImportButton_Click"
+                Command="{Binding ImportDataCommand}"
                 Style="{DynamicResource OutlinedRoundButton}"
                 Text="Import" />
 
@@ -111,7 +111,7 @@
                 Width="95"
                 Height="40"
                 Background="{DynamicResource ErrorContainerBrush}"
-                Click="DeleteButton_Click"
+                Command="{Binding DeleteAllChatsCommand}"
                 Foreground="{DynamicResource OnErrorContainerBrush}"
                 Style="{DynamicResource TonalRoundButton}"
                 Text="Delete all" />

@@ -23,8 +23,8 @@
 
             <StackPanel
                 Grid.Column="0"
-                Height="84"
-                Margin="0,0,8,0">
+                Margin="0,0,8,0"
+                VerticalAlignment="Center">
                 <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                     <!--  Model Name  -->
                     <TextBlock
@@ -50,16 +50,20 @@
                 <!--  Model Description  -->
 
                 <TextBlock
-                    Height="32"
-                    Margin="0,8,0,8"
+                    x:Name="DescriptionText"
+                    MaxHeight="34"
+                    Margin="0,8,0,0"
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
                     Style="{StaticResource BodySmall}"
                     Text="{Binding Description, ElementName=Root}"
-                    TextWrapping="Wrap" />
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap"
+                    Visibility="{Binding ShowDescription, ElementName=Root, Converter={StaticResource BoolToVisibility}}" />
 
                 <StackPanel
                     Width="auto"
                     Height="16"
+                    Margin="0,8,0,0"
                     VerticalAlignment="Center"
                     Orientation="Horizontal">
 
@@ -93,6 +97,16 @@
                         Style="{StaticResource LabelSmall}"
                         Text="{Binding FileSize, ElementName=Root}" />
                 </StackPanel>
+
+                <!--  Download progress bar (visible while downloading)  -->
+                <ProgressBar
+                    Height="4"
+                    Margin="0,8,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Maximum="100"
+                    Minimum="0"
+                    Visibility="{Binding IsDownloading, ElementName=Root, Converter={StaticResource BoolToVisibility}}"
+                    Value="{Binding DownloadProgress, ElementName=Root}" />
             </StackPanel>
 
 
@@ -100,17 +114,30 @@
             <controls:RippleButton
                 x:Name="DeleteBtn"
                 Grid.Column="1"
+                VerticalAlignment="Center"
                 Command="{Binding DeleteCommand, ElementName=Root}"
-                PackIconKind="Delete"
+                Foreground="{DynamicResource ErrorBrush}"
+                PackIconKind="DeleteOutline"
                 Style="{DynamicResource StandardRoundIconButton}"
                 Visibility="Collapsed" />
 
-            <!--  Download button — visible when Action=Download  -->
+            <!--  Download button — visible when Action=Download and not downloading  -->
             <controls:RippleButton
                 x:Name="DownloadBtn"
                 Grid.Column="1"
+                VerticalAlignment="Center"
                 Command="{Binding DownloadCommand, ElementName=Root}"
                 PackIconKind="Download"
+                Style="{DynamicResource StandardRoundIconButton}"
+                Visibility="Collapsed" />
+
+            <!--  Cancel download button — visible while downloading  -->
+            <controls:RippleButton
+                x:Name="CancelDownloadBtn"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Command="{Binding CancelDownloadCommand, ElementName=Root}"
+                PackIconKind="Close"
                 Style="{DynamicResource StandardRoundIconButton}"
                 Visibility="Collapsed" />
 

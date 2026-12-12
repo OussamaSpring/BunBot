@@ -16,6 +16,7 @@
     WindowStyle="None">
 
     <Border
+        x:Name="RootCard"
         Background="{DynamicResource SurfaceContainerLowBrush}"
         CornerRadius="28"
         Opacity="0">
@@ -23,11 +24,16 @@
             <TranslateTransform x:Name="CardTranslate" Y="24" />
         </Border.RenderTransform>
 
-        <materialDesign:DialogHost Identifier="SettingsDialog" DialogTheme="Inherit">
+        <materialDesign:DialogHost
+            DialogBackground="Transparent"
+            DialogTheme="Inherit"
+            Identifier="SettingsDialog">
             <Grid Margin="16">
             <Grid.RowDefinitions>
                 <!--  Heading: 48px  -->
                 <RowDefinition Height="48" />
+                <!--  Compact horizontal tabs (small mode only)  -->
+                <RowDefinition Height="Auto" />
                 <!--  Gap  -->
                 <RowDefinition Height="12" />
                 <!--  Content  -->
@@ -87,18 +93,86 @@
                     Style="{DynamicResource StandardRoundIconButton}" />
             </Grid>
 
+            <!--  Compact top tabs bar (hidden in large mode & on sub-pages)  -->
+            <Border
+                x:Name="TopTabsBar"
+                Grid.Row="1"
+                Margin="0,4,0,0"
+                BorderBrush="{DynamicResource OutlineVariantBrush}"
+                BorderThickness="0,0,0,1"
+                Visibility="Collapsed">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Hidden"
+                    VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <Border
+                            x:Name="TopTabGeneralBorder"
+                            Padding="16,10"
+                            BorderBrush="{DynamicResource PrimaryBrush}"
+                            BorderThickness="0,0,0,2"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="NavGeneral_Click">
+                            <TextBlock
+                                x:Name="TopTabGeneralText"
+                                Foreground="{DynamicResource OnSurfaceBrush}"
+                                Style="{StaticResource TitleSmall}"
+                                Text="General" />
+                        </Border>
+                        <Border
+                            x:Name="TopTabModelsBorder"
+                            Padding="16,10"
+                            BorderBrush="Transparent"
+                            BorderThickness="0,0,0,2"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="NavModels_Click">
+                            <TextBlock
+                                x:Name="TopTabModelsText"
+                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                Style="{StaticResource TitleSmall}"
+                                Text="Models" />
+                        </Border>
+                        <Border
+                            x:Name="TopTabDataBorder"
+                            Padding="16,10"
+                            BorderBrush="Transparent"
+                            BorderThickness="0,0,0,2"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="NavData_Click">
+                            <TextBlock
+                                x:Name="TopTabDataText"
+                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                Style="{StaticResource TitleSmall}"
+                                Text="Data" />
+                        </Border>
+                        <Border
+                            x:Name="TopTabAboutBorder"
+                            Padding="16,10"
+                            BorderBrush="Transparent"
+                            BorderThickness="0,0,0,2"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="NavAbout_Click">
+                            <TextBlock
+                                x:Name="TopTabAboutText"
+                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                Style="{StaticResource TitleSmall}"
+                                Text="About" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
             <!--
                 ══════════════════════════════
                 MAIN CONTENT ROW
-                Left : nav (176px) — hidden on sub-pages
+                Left : nav (176px) — hidden on sub-pages & compact mode
                 Gap  : 32px
                 Right: content area (tab or sub-page)
                 ════════════════════════════════
             -->
-            <Grid x:Name="ContentGrid" Grid.Row="2">
+            <Grid x:Name="ContentGrid" Grid.Row="3">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="NavColumn" Width="176" />
-                    <ColumnDefinition Width="32" />
+                    <ColumnDefinition x:Name="GapColumn" Width="32" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
@@ -179,13 +253,19 @@
                         Slide in when requested, slide out on back.
                     -->
 
-                    <subpages:InstalledModelsPage x:Name="PageInstalled" Visibility="Collapsed">
+                    <subpages:InstalledModelsPage
+                        x:Name="PageInstalled"
+                        Models="{Binding InstalledModelCards}"
+                        Visibility="Collapsed">
                         <subpages:InstalledModelsPage.RenderTransform>
                             <TranslateTransform X="600" />
                         </subpages:InstalledModelsPage.RenderTransform>
                     </subpages:InstalledModelsPage>
 
-                    <subpages:DownloadModelsPage x:Name="PageDownload" Visibility="Collapsed">
+                    <subpages:DownloadModelsPage
+                        x:Name="PageDownload"
+                        Models="{Binding RemoteModelCards}"
+                        Visibility="Collapsed">
                         <subpages:DownloadModelsPage.RenderTransform>
                             <TranslateTransform X="600" />
                         </subpages:DownloadModelsPage.RenderTransform>

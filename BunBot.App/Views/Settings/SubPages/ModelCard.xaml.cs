@@ -21,11 +21,14 @@ namespace BunBot.App.Views.Settings.SubPages
 
         private static void OnActionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var card = (ModelCard)d;
-            var action = (ModelCardAction)e.NewValue;
+            ((ModelCard)d).UpdateActionButtons();
+        }
 
-            card.DeleteBtn.Visibility = action == ModelCardAction.Delete ? Visibility.Visible : Visibility.Collapsed;
-            card.DownloadBtn.Visibility = action == ModelCardAction.Download ? Visibility.Visible : Visibility.Collapsed;
+        private void UpdateActionButtons()
+        {
+            DeleteBtn.Visibility = Action == ModelCardAction.Delete ? Visibility.Visible : Visibility.Collapsed;
+            DownloadBtn.Visibility = Action == ModelCardAction.Download && !IsDownloading ? Visibility.Visible : Visibility.Collapsed;
+            CancelDownloadBtn.Visibility = Action == ModelCardAction.Download && IsDownloading ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // ── Commands ──
@@ -47,6 +50,46 @@ namespace BunBot.App.Views.Settings.SubPages
         {
             get => (ICommand?)GetValue(DownloadCommandProperty);
             set => SetValue(DownloadCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty CancelDownloadCommandProperty =
+            DependencyProperty.Register(nameof(CancelDownloadCommand), typeof(ICommand),
+                typeof(ModelCard), new PropertyMetadata(null));
+
+        public ICommand? CancelDownloadCommand
+        {
+            get => (ICommand?)GetValue(CancelDownloadCommandProperty);
+            set => SetValue(CancelDownloadCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty ShowDescriptionProperty =
+            DependencyProperty.Register(nameof(ShowDescription), typeof(bool),
+                typeof(ModelCard), new PropertyMetadata(true));
+
+        public bool ShowDescription
+        {
+            get => (bool)GetValue(ShowDescriptionProperty);
+            set => SetValue(ShowDescriptionProperty, value);
+        }
+
+        public static readonly DependencyProperty IsDownloadingProperty =
+            DependencyProperty.Register(nameof(IsDownloading), typeof(bool),
+                typeof(ModelCard), new PropertyMetadata(false, OnActionChanged));
+
+        public bool IsDownloading
+        {
+            get => (bool)GetValue(IsDownloadingProperty);
+            set => SetValue(IsDownloadingProperty, value);
+        }
+
+        public static readonly DependencyProperty DownloadProgressProperty =
+            DependencyProperty.Register(nameof(DownloadProgress), typeof(double),
+                typeof(ModelCard), new PropertyMetadata(0.0));
+
+        public double DownloadProgress
+        {
+            get => (double)GetValue(DownloadProgressProperty);
+            set => SetValue(DownloadProgressProperty, value);
         }
 
         // ── Data properties ──

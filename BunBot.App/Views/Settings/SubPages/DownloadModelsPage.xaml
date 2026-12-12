@@ -6,6 +6,7 @@
     xmlns:local="clr-namespace:BunBot.App.Views.Settings.SubPages"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:Name="Root"
     d:DesignHeight="392"
     d:DesignWidth="568"
     Background="{DynamicResource SurfaceContainerLowBrush}"
@@ -74,6 +75,7 @@
                 </TextBox>
                 <!--  Clear button  -->
                 <materialDesign:PackIcon
+                    x:Name="ClearButton"
                     Grid.Column="3"
                     Width="16"
                     Height="16"
@@ -81,8 +83,9 @@
                     VerticalAlignment="Center"
                     Cursor="Hand"
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                    Kind="Close" />
-                <!--  MouseLeftButtonUp="ClearSearch_Click"  -->
+                    Kind="Close"
+                    MouseLeftButtonUp="ClearSearch_Click"
+                    Visibility="Collapsed" />
             </Grid>
         </Border>
 
@@ -105,12 +108,16 @@
                         <local:ModelCard
                             Margin="0,0,0,8"
                             Action="Download"
+                            CancelDownloadCommand="{Binding CancelDownloadCommand}"
                             Description="{Binding Description}"
                             DownloadCommand="{Binding DownloadCommand}"
+                            DownloadProgress="{Binding DownloadProgress}"
                             FileSize="{Binding FileSize}"
+                            IsDownloading="{Binding IsDownloading}"
                             ModelName="{Binding Name}"
                             ModelSize="{Binding Size}"
-                            Rating="{Binding Rating}" />
+                            Rating="{Binding Rating}"
+                            ShowDescription="{Binding ShowDescription, ElementName=Root}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
