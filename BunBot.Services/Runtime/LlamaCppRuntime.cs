@@ -5,6 +5,7 @@ using LLama.Sampling;
 using LLama.Transformers;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading.Channels;
 
 namespace BunBot.Services;
 
@@ -19,9 +20,9 @@ public class LlamaCppRuntime : IModelRuntime
     public bool IsModelLoaded => _weights != null;
     public string? LoadedModelId { get; private set; }
 
-    public Task LoadModelAsync(string modelId, string modelPath, int contextSize, int threads, int gpuLayers, CancellationToken ct = default)
+    public async Task LoadModelAsync(string modelId, string modelPath, int contextSize, int threads, int gpuLayers, CancellationToken ct = default)
     {
-        return Task.Run(() =>
+        await Task.Run(() =>
         {
             ct.ThrowIfCancellationRequested();
             UnloadModel(); // Unload any existing model before loading a new one
@@ -35,7 +36,7 @@ public class LlamaCppRuntime : IModelRuntime
 
             _weights = LLamaWeights.LoadFromFile(_modelParams);
             LoadedModelId = modelId;
-        }, ct);
+        }, ct).ConfigureAwait(false);
     }
 
     public async IAsyncEnumerable<string> InferAsync(
@@ -47,27 +48,49 @@ public class LlamaCppRuntime : IModelRuntime
         if (_weights == null || _modelParams == null)
             throw new InvalidOperationException("No model loaded.");
 
-        var executor = new StatelessExecutor(_weights, _modelParams)
-        {
-            ApplyTemplate = false
-        };
+        var weights = _weights;
+        var modelParams = _modelParams;
+        var historySnapshot = history.ToList();
+        var channel = Channel.CreateUnbounded<string>();
 
-        var prompt = FormatPrompt(_weights, history);
-
-        var inferParams = new InferenceParams
+        _ = Task.Run(async () =>
         {
-            MaxTokens = maxTokens,
-            SamplingPipeline = new DefaultSamplingPipeline
+            try
             {
-                Temperature = (float)temperature
+                var executor = new StatelessExecutor(weights, modelParams)
+                {
+                    ApplyTemplate = false
+                };
+
+                var prompt = FormatPrompt(weights, historySnapshot);
+
+                var inferParams = new InferenceParams
+                {
+                    MaxTokens = maxTokens,
+                    SamplingPipeline = new DefaultSamplingPipeline
+                    {
+                        Temperature = (float)temperature
+                    }
+                };
+
+                await foreach (var token in executor.InferAsync(prompt, inferParams, ct).ConfigureAwait(false))
+                {
+                    if (ct.IsCancellationRequested)
+                        break;
+
+                    await channel.Writer.WriteAsync(token, ct).ConfigureAwait(false);
+                }
+
+                channel.Writer.TryComplete();
             }
-        };
+            catch (Exception ex)
+            {
+                channel.Writer.TryComplete(ex);
+            }
+        }, CancellationToken.None);
 
-        await foreach (var token in executor.InferAsync(prompt, inferParams, ct))
+        await foreach (var token in channel.Reader.ReadAllAsync(ct).ConfigureAwait(false))
         {
-            if (ct.IsCancellationRequested)
-                yield break;
-
             yield return token;
         }
     }

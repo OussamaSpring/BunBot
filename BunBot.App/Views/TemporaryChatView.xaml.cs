@@ -1,3 +1,4 @@
+using BunBot.ViewModels;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,24 +7,23 @@ namespace BunBot.App.Views;
 
 public partial class TemporaryChatView : UserControl
 {
-    private INotifyCollectionChanged? _subscribedCollection;
+    private ChatViewModel? _vm;
 
     public TemporaryChatView()
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        Loaded += (_, _) => UpdateViewState();
     }
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (_subscribedCollection != null)
-            _subscribedCollection.CollectionChanged -= OnMessagesCollectionChanged;
+        if (_vm != null)
+            _vm.Messages.CollectionChanged -= OnMessagesCollectionChanged;
 
-        if (MessagesItemsControl.ItemsSource is INotifyCollectionChanged collection)
-        {
-            _subscribedCollection = collection;
-            _subscribedCollection.CollectionChanged += OnMessagesCollectionChanged;
-        }
+        _vm = e.NewValue as ChatViewModel;
+        if (_vm != null)
+            _vm.Messages.CollectionChanged += OnMessagesCollectionChanged;
 
         UpdateViewState();
     }
@@ -36,7 +36,7 @@ public partial class TemporaryChatView : UserControl
 
     private void UpdateViewState()
     {
-        bool hasMessages = MessagesItemsControl.Items.Count > 0;
+        bool hasMessages = (_vm?.Messages.Count ?? 0) > 0;
         EmptyState.Visibility = hasMessages ? Visibility.Collapsed : Visibility.Visible;
         ActiveState.Visibility = hasMessages ? Visibility.Visible : Visibility.Collapsed;
     }

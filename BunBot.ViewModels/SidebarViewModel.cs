@@ -128,7 +128,8 @@ public class SidebarViewModel : BaseViewModel
     public void AddChatToTop(Chat chat)
     {
         Chats.Insert(0, chat);
-        SelectedChat = chat;
+        // Update selection highlight without triggering ChatSelected (which would reload and clear active messages)
+        SetProperty(ref _selectedChat, chat, nameof(SelectedChat));
     }
 
     public void UpdateChatTitle(string chatId, string title)

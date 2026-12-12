@@ -164,6 +164,9 @@ public class ChatViewModel : BaseViewModel
 
     public async Task LoadChatAsync(Chat chat)
     {
+        if (IsInferring && CurrentChat?.Id == chat.Id)
+            return;
+
         CurrentChat = chat;
         IsTemporaryMode = false;
         Messages.Clear();
@@ -179,6 +182,7 @@ public class ChatViewModel : BaseViewModel
         }
 
         OnPropertyChanged(nameof(IsNewChat));
+        CommandManager.InvalidateRequerySuggested();
     }
 
     public void ClearChat()
@@ -189,6 +193,7 @@ public class ChatViewModel : BaseViewModel
         _tempHistory.Clear();
         InputText = string.Empty;
         OnPropertyChanged(nameof(IsNewChat));
+        CommandManager.InvalidateRequerySuggested();
     }
 
     public void AddAttachments(IEnumerable<string> filePaths)
@@ -248,11 +253,13 @@ public class ChatViewModel : BaseViewModel
     {
         try
         {
-            // Create chat on first message
+            // Create chat on first message (after verifying the model loads cleanly)
             if (CurrentChat == null)
             {
                 var activeModel = await _modelRegistry.GetActiveModelAsync()
                     ?? throw new InvalidOperationException("No model selected.");
+
+                await _chatService.LoadModelAsync(activeModel.Id, _inferenceCts!.Token);
 
                 var chat = await _chatService.CreateChatAsync(activeModel.Id);
                 CurrentChat = chat;
@@ -270,6 +277,12 @@ public class ChatViewModel : BaseViewModel
                 model.Temperature, model.MaxTokens,
                 attachmentContext,
                 _inferenceCts!.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            if (_streamingMessage != null && string.IsNullOrEmpty(_streamingMessage.Content))
+                _streamingMessage.Content = "Generation cancelled.";
+            OnInferenceCompleted();
         }
         catch (Exception ex)
         {
@@ -398,6 +411,7 @@ public class ChatViewModel : BaseViewModel
 
             IsInferring = false;
             _streamingMessage = null;
+            CommandManager.InvalidateRequerySuggested();
 
             if (CurrentChat != null && Messages.Count == 2)
             {
@@ -421,6 +435,7 @@ public class ChatViewModel : BaseViewModel
 
             IsInferring = false;
             _streamingMessage = null;
+            CommandManager.InvalidateRequerySuggested();
         });
     }
 }

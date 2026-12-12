@@ -44,13 +44,21 @@ public class MainViewModel : BaseViewModel
         Settings = settings;
 
         // Wire sidebar → chat
-        Sidebar.ChatSelected += async chat => await Chat.LoadChatAsync(chat);
+        Sidebar.ChatSelected += async chat =>
+        {
+            if (!Chat.IsTemporaryMode && Chat.CurrentChat?.Id == chat.Id)
+                return;
+            await Chat.LoadChatAsync(chat);
+        };
         Sidebar.NewChatRequested += () => Chat.ClearChat();
 
 
         // Wire chat → sidebar (new chat created, title updated)
         Chat.ChatCreated += chat => Sidebar.AddChatToTop(chat);
         Chat.ChatTitleUpdated += (id, title) => Sidebar.UpdateChatTitle(id, title);
+
+        // Wire settings model changes → model selector (handles background downloads too)
+        Settings.InstalledModelsChanged += async () => await ModelSelector.LoadInstalledModelsAsync();
 
         // When a chat is deleted from sidebar, clear active chat if it was open
         Sidebar.PropertyChanged += (_, e) =>

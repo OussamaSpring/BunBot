@@ -74,7 +74,7 @@
                             <uc:MessageBubble
                                 IsStreaming="{Binding IsStreaming}"
                                 MessageText="{Binding Content}"
-                                RegenerateCommand="{Binding DataContext.RegenerateCommand, ElementName=Root}"
+                                RegenerateCommand="{Binding DataContext.RegenerateCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 Role="{Binding Role}"
                                 ShowRegenerate="True" />
                         </DataTemplate>

@@ -82,6 +82,8 @@ namespace BunBot.App.Views
                 }
             };
 
+            _mainViewModel.Chat.Messages.CollectionChanged += (_, _) => SyncChatViewState();
+
             _mainViewModel.ModelSelector.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(ModelSelectorViewModel.ActiveModel))
@@ -104,7 +106,8 @@ namespace BunBot.App.Views
             SideBar.SearchCommand = new RelayCommand(OpenSearchPopup);
             SideBar.DeleteChatCommand = new AsyncRelayCommand(async p =>
             {
-                if (p is string chatId)
+                var chatId = p as string ?? (p as Chat)?.Id;
+                if (!string.IsNullOrEmpty(chatId))
                     await ConfirmAndDeleteChatAsync(chatId);
             });
             SideBar.CloseDrawerRequested += CloseDrawer;
@@ -142,8 +145,9 @@ namespace BunBot.App.Views
         {
             var chat = _mainViewModel.Chat;
             TemporaryChatViewControl.Visibility = chat.IsTemporaryMode ? Visibility.Visible : Visibility.Collapsed;
-            ChatViewControl.Visibility = !chat.IsTemporaryMode && chat.CurrentChat != null ? Visibility.Visible : Visibility.Collapsed;
-            NewChatViewControl.Visibility = !chat.IsTemporaryMode && chat.CurrentChat == null ? Visibility.Visible : Visibility.Collapsed;
+            var hasActiveConversation = chat.CurrentChat != null || chat.Messages.Count > 0;
+            ChatViewControl.Visibility = !chat.IsTemporaryMode && hasActiveConversation ? Visibility.Visible : Visibility.Collapsed;
+            NewChatViewControl.Visibility = !chat.IsTemporaryMode && !hasActiveConversation ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void SyncTopBarState()

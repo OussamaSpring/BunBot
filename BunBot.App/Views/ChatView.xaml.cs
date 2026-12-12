@@ -1,3 +1,4 @@
+using BunBot.ViewModels;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,7 +7,7 @@ namespace BunBot.App.Views;
 
 public partial class ChatView : UserControl
 {
-    private INotifyCollectionChanged? _subscribedCollection;
+    private ChatViewModel? _vm;
 
     public ChatView()
     {
@@ -17,14 +18,12 @@ public partial class ChatView : UserControl
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (_subscribedCollection != null)
-            _subscribedCollection.CollectionChanged -= OnMessagesCollectionChanged;
+        if (_vm != null)
+            _vm.Messages.CollectionChanged -= OnMessagesCollectionChanged;
 
-        if (MessagesItemsControl.ItemsSource is INotifyCollectionChanged collection)
-        {
-            _subscribedCollection = collection;
-            _subscribedCollection.CollectionChanged += OnMessagesCollectionChanged;
-        }
+        _vm = e.NewValue as ChatViewModel;
+        if (_vm != null)
+            _vm.Messages.CollectionChanged += OnMessagesCollectionChanged;
     }
 
     private void OnMessagesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
