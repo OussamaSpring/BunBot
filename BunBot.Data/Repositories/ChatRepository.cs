@@ -72,4 +72,10 @@ public class ChatRepository : IChatRepository
         await db.ExecuteAsync(
             "DELETE FROM Chats WHERE Id = @Id", new { Id = id });
     }
+
+    public async Task DeleteAllAsync()
+    {
+        using var db = _connection.CreateConnection();
+        await db.ExecuteAsync("DELETE FROM Chats");
+    }
 }

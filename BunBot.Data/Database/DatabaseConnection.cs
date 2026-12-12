@@ -6,13 +6,32 @@ public class DatabaseConnection
 {
     private readonly string _connectionString;
 
-    public DatabaseConnection()
+    public DatabaseConnection() : this(null)
     {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var dbFolder = Path.Combine(appData, "BunBot");
-        Directory.CreateDirectory(dbFolder);
-        var dbPath = Path.Combine(dbFolder, "bunbot.db");
-        _connectionString = $"Data Source={dbPath}";
+    }
+
+    public DatabaseConnection(string? dbPath)
+    {
+        if (string.IsNullOrWhiteSpace(dbPath))
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var dbFolder = Path.Combine(appData, "BunBot");
+            Directory.CreateDirectory(dbFolder);
+            dbPath = Path.Combine(dbFolder, "bunbot.db");
+        }
+        else
+        {
+            var dir = Path.GetDirectoryName(dbPath);
+            if (!string.IsNullOrWhiteSpace(dir))
+                Directory.CreateDirectory(dir);
+        }
+
+        // Enforce SQLite foreign keys (and ON DELETE CASCADE) on every opened connection
+        _connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = dbPath,
+            ForeignKeys = true
+        }.ToString();
     }
 
     public SqliteConnection CreateConnection()

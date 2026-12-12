@@ -10,6 +10,7 @@ using BunBot.Services.Runtime;
 using BunBot.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace BunBot.App;
 
@@ -22,7 +23,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         var services = new ServiceCollection();
-        ConfigureServices(services);
+        ConfigureServices(services, Dispatcher);
         Services = services.BuildServiceProvider();
 
         // Initialize database
@@ -32,7 +33,7 @@ public partial class App : Application
         Services.GetRequiredService<IThemeService>().ApplySavedTheme();
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    private static void ConfigureServices(IServiceCollection services, Dispatcher dispatcher)
     {
         // Database
         services.AddSingleton<DatabaseConnection>();
@@ -51,6 +52,7 @@ public partial class App : Application
         services.AddSingleton<ChatService>();
 
         // App services
+        services.AddSingleton(dispatcher);
         services.AddSingleton<IThemeService, ThemeService>();
 
         // ViewModels

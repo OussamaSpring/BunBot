@@ -33,10 +33,12 @@ public class ModelRepository : IModelRepository
         await db.ExecuteAsync(@"
             INSERT INTO Models
                 (Id, Name, FileName, FolderPath, ContextSize, Temperature,
-                 MaxTokens, Threads, GpuLayers, SizeBytes, Tags, IsDownloaded, CreatedAt)
+                 MaxTokens, Threads, GpuLayers, SizeBytes, ParameterSize,
+                 Description, Rating, DownloadUrl, Tags, IsDownloaded, CreatedAt)
             VALUES
                 (@Id, @Name, @FileName, @FolderPath, @ContextSize, @Temperature,
-                 @MaxTokens, @Threads, @GpuLayers, @SizeBytes, @Tags, @IsDownloaded, @CreatedAt)",
+                 @MaxTokens, @Threads, @GpuLayers, @SizeBytes, @ParameterSize,
+                 @Description, @Rating, @DownloadUrl, @Tags, @IsDownloaded, @CreatedAt)",
             model);
     }
 
@@ -45,16 +47,20 @@ public class ModelRepository : IModelRepository
         using var db = _connection.CreateConnection();
         await db.ExecuteAsync(@"
             UPDATE Models SET
-                Name        = @Name,
-                FileName    = @FileName,
-                FolderPath  = @FolderPath,
-                ContextSize = @ContextSize,
-                Temperature = @Temperature,
-                MaxTokens   = @MaxTokens,
-                Threads     = @Threads,
-                GpuLayers   = @GpuLayers,
-                SizeBytes   = @SizeBytes,
-                Tags        = @Tags
+                Name          = @Name,
+                FileName      = @FileName,
+                FolderPath    = @FolderPath,
+                ContextSize   = @ContextSize,
+                Temperature   = @Temperature,
+                MaxTokens     = @MaxTokens,
+                Threads       = @Threads,
+                GpuLayers     = @GpuLayers,
+                SizeBytes     = @SizeBytes,
+                ParameterSize = @ParameterSize,
+                Description   = @Description,
+                Rating        = @Rating,
+                DownloadUrl   = @DownloadUrl,
+                Tags          = @Tags
             WHERE Id = @Id", model);
     }
 

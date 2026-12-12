@@ -19,6 +19,7 @@ namespace BunBot.App.Views
             DataContext = _mainViewModel;
 
             _mainViewModel.SettingsWindowRequested += OpenSettingsWindow;
+            Loaded += async (_, _) => await _mainViewModel.InitializeAsync();
         }
 
         private void OpenSettingsWindow()
@@ -27,6 +28,7 @@ namespace BunBot.App.Views
             {
                 Owner = this
             };
+            settingsWindow.Closed += (_, _) => _mainViewModel.NotifySettingsClosed();
             settingsWindow.Show();
         }
     }

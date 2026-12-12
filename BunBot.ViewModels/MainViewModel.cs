@@ -4,6 +4,7 @@ using BunBot.Services.Models;
 using BunBot.Services.Runtime;
 using BunBot.ViewModels.Base;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace BunBot.ViewModels;
 
@@ -26,17 +27,17 @@ public class MainViewModel : BaseViewModel
     // -- Commands --------------------------------------
     public ICommand OpenSettingsCommand { get; }
 
-    // TODO: Use _isSettingsOpened for state management to forbid settings opening command from execution multiple times simultaneously
     public MainViewModel(
         ChatService chatService,
         ModelRegistry modelRegistry,
         ModelDownloader modelDownloader,
         IModelRuntime runtime,
         ISettingsRepository settingsRepository,
-        SettingsViewModel settings)
+        SettingsViewModel settings,
+        Dispatcher dispatcher)
     {
         Sidebar = new SidebarViewModel(chatService);
-        Chat = new ChatViewModel(chatService, modelRegistry);
+        Chat = new ChatViewModel(chatService, modelRegistry, dispatcher);
         ModelSelector = new ModelSelectorViewModel(modelRegistry, runtime);
         Settings = settings;
 
@@ -53,9 +54,9 @@ public class MainViewModel : BaseViewModel
         OpenSettingsCommand = new AsyncRelayCommand(
         async _ =>
         {
+            IsSettingsOpened = true;
             await Settings.LoadAsync();
             SettingsWindowRequested?.Invoke();
-            IsSettingsOpened = true;
         },
         _ => !IsSettingsOpened
         );

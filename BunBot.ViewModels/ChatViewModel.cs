@@ -2,18 +2,42 @@
 using BunBot.Services.Chat;
 using BunBot.Services.Models;
 using BunBot.ViewModels.Base;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace BunBot.ViewModels;
 
-public class MessageItem
+public class MessageItem : ObservableObject
 {
-    public string Role { get; set; } = string.Empty;  // "user" or "assistant"
-    public string Content { get; set; } = string.Empty;
+    private string _role = string.Empty;
+    private string _content = string.Empty;
+    private bool _isStreaming = false;
+
+    public string Role
+    {
+        get => _role;
+        set
+        {
+            if (SetProperty(ref _role, value))
+                OnPropertyChanged(nameof(IsUser));
+        }
+    }
+
+    public string Content
+    {
+        get => _content;
+        set => SetProperty(ref _content, value);
+    }
+
     public bool IsUser => Role == "user";
-    public bool IsStreaming { get; set; } = false;
+
+    public bool IsStreaming
+    {
+        get => _isStreaming;
+        set => SetProperty(ref _isStreaming, value);
+    }
 }
 
 public class ChatViewModel : BaseViewModel
@@ -115,12 +139,6 @@ public class ChatViewModel : BaseViewModel
         {
             // File picker — wired in code-behind in App layer
         });
-    }
-
-    public ChatViewModel(ChatService chatService, ModelRegistry modelRegistry)
-    {
-        _chatService = chatService;
-        _modelRegistry = modelRegistry;
     }
 
     // ── Load existing chat ────────────────────────────────────

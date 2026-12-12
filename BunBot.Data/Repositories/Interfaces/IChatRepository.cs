@@ -11,4 +11,5 @@ public interface IChatRepository
     Task UpdateTitleAsync(string id, string title);
     Task UpdateTimestampAsync(string id);
     Task DeleteAsync(string id);
+    Task DeleteAllAsync();
 }

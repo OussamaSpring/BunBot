@@ -58,11 +58,7 @@ public class ChatService
         => await _chatRepository.DeleteAsync(chatId);
 
     public async Task DeleteAllChatsAsync()
-    {
-        var chats = await _chatRepository.GetAllAsync();
-        foreach (var chat in chats)
-            await _chatRepository.DeleteAsync(chat.Id);
-    }
+        => await _chatRepository.DeleteAllAsync();
 
     // ── Messages ─────────────────────────────────────────────
 

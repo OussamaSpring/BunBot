@@ -13,8 +13,12 @@ internal static class Schema
             MaxTokens   INTEGER NOT NULL DEFAULT 2048,
             Threads     INTEGER NOT NULL DEFAULT 4,
             GpuLayers   INTEGER NOT NULL DEFAULT 0,
-            SizeBytes   INTEGER NOT NULL DEFAULT 0,
-            Tags        TEXT             DEFAULT '[]',
+            SizeBytes     INTEGER NOT NULL DEFAULT 0,
+            ParameterSize TEXT    NOT NULL DEFAULT '',
+            Description   TEXT    NOT NULL DEFAULT '',
+            Rating        TEXT    NOT NULL DEFAULT '',
+            DownloadUrl   TEXT    NOT NULL DEFAULT '',
+            Tags          TEXT             DEFAULT '[]',
             IsDownloaded INTEGER NOT NULL DEFAULT 0,
             CreatedAt   TEXT NOT NULL DEFAULT (datetime('now'))
         );

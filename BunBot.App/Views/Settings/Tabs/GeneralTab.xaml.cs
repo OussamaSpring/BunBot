@@ -1,4 +1,4 @@
-﻿using BunBot.App.Services;
+﻿using BunBot.App.Services.Interfaces;
 using BunBot.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,19 +8,25 @@ namespace BunBot.App.Views.Settings.Tabs
 {
     public partial class GeneralTab : UserControl
     {
-        private SettingsViewModel? _vm;
-        private ThemeService _themeService;
+        private readonly SettingsViewModel _vm;
+        private readonly IThemeService _themeService;
+
         public GeneralTab()
         {
             InitializeComponent();
 
             _vm = ServiceLocator.Get<SettingsViewModel>();
-            _themeService = ServiceLocator.Get<ThemeService>();
+            _themeService = ServiceLocator.Get<IThemeService>();
 
             DataContext = _vm;
 
-            _vm.ThemeChanged += OnThemeChanged;
-            SetActiveThemeButton(_vm.SelectedTheme);
+            Loaded += (_, _) =>
+            {
+                _vm.ThemeChanged -= OnThemeChanged;
+                _vm.ThemeChanged += OnThemeChanged;
+                SetActiveThemeButton(_vm.SelectedTheme);
+            };
+            Unloaded += (_, _) => _vm.ThemeChanged -= OnThemeChanged;
         }
 
         private void OnThemeChanged(string theme)

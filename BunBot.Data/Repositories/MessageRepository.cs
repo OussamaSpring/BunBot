@@ -30,6 +30,22 @@ public class MessageRepository : IMessageRepository
             VALUES (@Id, @ChatId, @Role, @Content, @CreatedAt)", message);
     }
 
+    public async Task UpdateContentAsync(string id, string content)
+    {
+        using var db = _connection.CreateConnection();
+        await db.ExecuteAsync(
+            "UPDATE Messages SET Content = @Content WHERE Id = @Id",
+            new { Id = id, Content = content });
+    }
+
+    public async Task DeleteAsync(string id)
+    {
+        using var db = _connection.CreateConnection();
+        await db.ExecuteAsync(
+            "DELETE FROM Messages WHERE Id = @Id",
+            new { Id = id });
+    }
+
     public async Task DeleteByChatIdAsync(string chatId)
     {
         using var db = _connection.CreateConnection();
