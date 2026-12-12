@@ -1,0 +1,91 @@
+<UserControl
+    x:Class="BunBot.App.Views.UserControls.MessageBubble"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:BunBot.App.Controls"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+    x:Name="Root"
+    Margin="0,8">
+
+    <Grid>
+        <!--  USER MESSAGE (right-aligned purple bubble)  -->
+        <Border
+            x:Name="UserBubble"
+            MaxWidth="520"
+            Padding="16,12"
+            HorizontalAlignment="Right"
+            Background="{DynamicResource PrimaryGradientBrush}"
+            CornerRadius="20,20,4,20"
+            Visibility="Collapsed">
+            <TextBox
+                Background="Transparent"
+                BorderThickness="0"
+                FontFamily="{StaticResource FontPrimary}"
+                FontSize="{StaticResource FontSize14}"
+                Foreground="{DynamicResource OnPrimaryBrush}"
+                IsReadOnly="True"
+                Text="{Binding MessageText, ElementName=Root, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </Border>
+
+        <!--  ASSISTANT MESSAGE (left-aligned avatar + Markdown/Math card + actions)  -->
+        <Grid x:Name="AssistantBubble" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  Rabbit Avatar  -->
+            <Border
+                Grid.Column="0"
+                Width="32"
+                Height="32"
+                Margin="0,4,12,0"
+                VerticalAlignment="Top"
+                CornerRadius="16">
+                <svgc:SvgViewbox Source="pack://application:,,,/Assets/Icons/Icon.svg" />
+            </Border>
+
+            <StackPanel Grid.Column="1" HorizontalAlignment="Stretch">
+                <Border
+                    Padding="16"
+                    Background="{DynamicResource SurfaceContainerLowBrush}"
+                    CornerRadius="20">
+                    <StackPanel>
+                        <!--  Typing indicator when streaming starts empty  -->
+                        <TextBlock
+                            x:Name="ThinkingText"
+                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                            Style="{StaticResource BodyMedium}"
+                            Text="Thinking..."
+                            Visibility="Collapsed" />
+
+                        <!--  Rendered Markdown & Math content  -->
+                        <StackPanel x:Name="ContentHost" />
+                    </StackPanel>
+                </Border>
+
+                <!--  Assistant Actions (Copy & Regenerate)  -->
+                <StackPanel
+                    x:Name="ActionsPanel"
+                    Margin="4,4,0,0"
+                    Orientation="Horizontal">
+                    <controls:RippleButton
+                        x:Name="CopyButton"
+                        Click="CopyButton_Click"
+                        PackIconKind="ContentCopy"
+                        Style="{DynamicResource StandardRoundIconButton}"
+                        ToolTip="Copy response" />
+                    <controls:RippleButton
+                        x:Name="RegenerateButton"
+                        Command="{Binding RegenerateCommand, ElementName=Root}"
+                        PackIconKind="Refresh"
+                        Style="{DynamicResource StandardRoundIconButton}"
+                        ToolTip="Regenerate response"
+                        Visibility="{Binding ShowRegenerate, ElementName=Root, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

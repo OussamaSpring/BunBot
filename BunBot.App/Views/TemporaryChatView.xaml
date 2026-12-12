@@ -1,0 +1,106 @@
+<UserControl
+    x:Class="BunBot.App.Views.TemporaryChatView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
+    x:Name="Root">
+    <Grid>
+        <!--  Empty state (before first temporary message)  -->
+        <Grid x:Name="EmptyState" Margin="24,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel
+                Grid.Row="0"
+                MaxWidth="720"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Center">
+                <TextBlock
+                    Margin="0,0,0,8"
+                    HorizontalAlignment="Center"
+                    Foreground="{DynamicResource OnSurfaceBrush}"
+                    Style="{StaticResource HeadlineSmall}"
+                    Text="Temporary Chat" />
+
+                <TextBlock
+                    Margin="0,0,0,28"
+                    HorizontalAlignment="Center"
+                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                    Style="{StaticResource BodyMedium}"
+                    Text="This chat won't appear in your chat history." />
+
+                <uc:ChatInputBar
+                    AttachmentCommand="{Binding AttachFileCommand}"
+                    Attachments="{Binding PendingAttachments}"
+                    CancelCommand="{Binding CancelCommand}"
+                    IsInferring="{Binding IsInferring}"
+                    RemoveAttachmentCommand="{Binding RemoveAttachmentCommand}"
+                    SendCommand="{Binding SendCommand}"
+                    Text="{Binding InputText, Mode=TwoWay}" />
+            </StackPanel>
+
+            <TextBlock
+                Grid.Row="1"
+                Margin="0,8,0,0"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Style="{StaticResource BodySmall}"
+                Text="Offline, Online—BunBot's Always On." />
+        </Grid>
+
+        <!--  Active temporary conversation  -->
+        <Grid x:Name="ActiveState" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer
+                x:Name="MessagesScrollViewer"
+                Grid.Row="0"
+                Padding="24,16"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <ItemsControl
+                    x:Name="MessagesItemsControl"
+                    MaxWidth="760"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding Messages}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <uc:MessageBubble
+                                IsStreaming="{Binding IsStreaming}"
+                                MessageText="{Binding Content}"
+                                RegenerateCommand="{Binding DataContext.RegenerateCommand, ElementName=Root}"
+                                Role="{Binding Role}"
+                                ShowRegenerate="True" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <uc:ChatInputBar
+                Grid.Row="1"
+                MaxWidth="760"
+                Margin="24,8,24,4"
+                AttachmentCommand="{Binding AttachFileCommand}"
+                Attachments="{Binding PendingAttachments}"
+                CancelCommand="{Binding CancelCommand}"
+                IsInferring="{Binding IsInferring}"
+                RemoveAttachmentCommand="{Binding RemoveAttachmentCommand}"
+                SendCommand="{Binding SendCommand}"
+                Text="{Binding InputText, Mode=TwoWay}" />
+
+            <TextBlock
+                Grid.Row="2"
+                Margin="0,4,0,12"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                Style="{StaticResource BodySmall}"
+                Text="Offline, Online—BunBot's Always On." />
+        </Grid>
+    </Grid>
+</UserControl>

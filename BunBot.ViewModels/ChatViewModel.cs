@@ -101,6 +101,7 @@ public class ChatViewModel : BaseViewModel
     public event Action<string, string>? ChatTitleUpdated; // chatId, newTitle
     public event Action<Chat>? ChatCreated;
     public event Action<string>? NotificationRequested;
+    public event Action? AttachFileRequested;
 
     // ── Commands ──────────────────────────────────────────────
     public ICommand SendCommand { get; }
@@ -150,10 +151,7 @@ public class ChatViewModel : BaseViewModel
                 await _chatService.DeleteChatAsync(CurrentChat.Id);
         });
 
-        AttachFileCommand = new RelayCommand(() =>
-        {
-            // File picker — wired in code-behind in App layer
-        });
+        AttachFileCommand = new RelayCommand(() => AttachFileRequested?.Invoke());
 
         RemoveAttachmentCommand = new RelayCommand(p =>
         {
