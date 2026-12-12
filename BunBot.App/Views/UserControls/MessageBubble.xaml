@@ -22,14 +22,14 @@
                 Background="Transparent"
                 BorderThickness="0"
                 FontFamily="{StaticResource FontPrimary}"
-                FontSize="{StaticResource FontSize14}"
-                Foreground="{DynamicResource OnPrimaryBrush}"
+                FontSize="{StaticResource FontSize16}"
+                Foreground="#FFFFFF"
                 IsReadOnly="True"
                 Text="{Binding MessageText, ElementName=Root, Mode=OneWay}"
                 TextWrapping="Wrap" />
         </Border>
 
-        <!--  ASSISTANT MESSAGE (left-aligned avatar + Markdown/Math card + actions)  -->
+        <!--  ASSISTANT MESSAGE (ChatGPT-style borderless flow + avatar + actions)  -->
         <Grid x:Name="AssistantBubble" Visibility="Collapsed">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -41,7 +41,7 @@
                 Grid.Column="0"
                 Width="32"
                 Height="32"
-                Margin="0,4,12,0"
+                Margin="0,2,14,0"
                 VerticalAlignment="Top"
                 CornerRadius="16">
                 <svgc:SvgViewbox Source="pack://application:,,,/Assets/Icons/Icon.svg" />
@@ -57,11 +57,11 @@
                         <TextBlock
                             x:Name="ThinkingText"
                             Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                            Style="{StaticResource BodyMedium}"
+                            Style="{StaticResource BodyLarge}"
                             Text="Thinking..."
                             Visibility="Collapsed" />
 
-                        <!--  Rendered Markdown & Math content  -->
+                        <!--  Rendered Markdown, Code & Math content  -->
                         <StackPanel x:Name="ContentHost" />
                     </StackPanel>
                 </Border>
@@ -75,13 +75,13 @@
                         x:Name="CopyButton"
                         Click="CopyButton_Click"
                         PackIconKind="ContentCopy"
-                        Style="{DynamicResource StandardRoundIconButton}"
+                        Style="{DynamicResource SmallStandardRoundIconButton}"
                         ToolTip="Copy response" />
                     <controls:RippleButton
                         x:Name="RegenerateButton"
                         Command="{Binding RegenerateCommand, ElementName=Root}"
                         PackIconKind="Refresh"
-                        Style="{DynamicResource StandardRoundIconButton}"
+                        Style="{DynamicResource SmallStandardRoundIconButton}"
                         ToolTip="Regenerate response"
                         Visibility="{Binding ShowRegenerate, ElementName=Root, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
