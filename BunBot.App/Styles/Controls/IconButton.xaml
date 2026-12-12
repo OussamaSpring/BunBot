@@ -207,4 +207,136 @@
         </Style.Triggers>
     </Style>
 
+
+    <!-- ═══════════════════════════════════════════════
+    ██████  SMALL STANDARD ROUND ICON BUTTON (32×32, 16×16 icon)
+    Used for compact inline actions (Copy, Regenerate)
+    ═══════════════════════════════════════════════════ -->
+    <ControlTemplate x:Key="SmallRippleIconButtonTemplate"
+                     TargetType="{x:Type controls:RippleButton}">
+        <Grid Width="32" Height="32" SnapsToDevicePixels="True">
+            <Border x:Name="PART_Surface"
+                    Width="32" Height="32"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{Binding Path=(controls:ButtonProperties.CornerRadius),
+                                          RelativeSource={RelativeSource TemplatedParent}}"
+                    ClipToBounds="True">
+                <Grid>
+                    <Border x:Name="PART_StateLayer"
+                            Background="{Binding Path=(controls:ButtonProperties.StateLayerBrush),
+                                                 RelativeSource={RelativeSource TemplatedParent}}"
+                            CornerRadius="{Binding Path=(controls:ButtonProperties.CornerRadius),
+                                                   RelativeSource={RelativeSource TemplatedParent}}"
+                            Opacity="0"
+                            IsHitTestVisible="False"/>
+                    <Border x:Name="PART_RippleContainer"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            CornerRadius="{Binding Path=(controls:ButtonProperties.CornerRadius),
+                                                  RelativeSource={RelativeSource TemplatedParent}}">
+                        <Ellipse x:Name="PART_RippleEllipse"
+                                 Fill="{Binding Path=(controls:ButtonProperties.RippleBrush),
+                                                RelativeSource={RelativeSource TemplatedParent}}"
+                                 Opacity="0"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Top"
+                                 IsHitTestVisible="False"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform ScaleX="0" ScaleY="0"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Border>
+                    <Grid Width="16" Height="16"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="{TemplateBinding controls:RippleButton.PackIconKind}"
+                                                 Width="16"
+                                                 Height="16"
+                                                 Foreground="{TemplateBinding Foreground}"
+                                                 Visibility="Collapsed"
+                                                 x:Name="PART_PackIcon"/>
+                        <Viewbox x:Name="PART_SvgIcon"
+                                 Width="16" Height="16"
+                                 Visibility="Visible">
+                            <Path Data="{TemplateBinding IconData}"
+                                  Fill="{TemplateBinding Foreground}"
+                                  Stretch="Uniform"/>
+                        </Viewbox>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_StateLayer"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="0.08"
+                                                      KeySpline="0.2,0,0,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames
+                                Storyboard.TargetName="PART_StateLayer"
+                                Storyboard.TargetProperty="Opacity">
+                                <SplineDoubleKeyFrame KeyTime="0:0:0"    Value="0.08"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:0.15" Value="0"
+                                                      KeySpline="0.3,0,1,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Surface" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                <Setter TargetName="PART_Surface" Property="Opacity" Value="0.10"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+                <Setter TargetName="PART_StateLayer" Property="Opacity" Value="0"/>
+            </Trigger>
+            <Trigger Property="IconData" Value="{x:Null}">
+                <Setter TargetName="PART_SvgIcon" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="PART_PackIcon" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="SmallStandardRoundIconButton"
+           TargetType="{x:Type controls:RippleButton}">
+        <Setter Property="Width"              Value="32"/>
+        <Setter Property="Height"             Value="32"/>
+        <Setter Property="Cursor"             Value="Hand"/>
+        <Setter Property="Background"         Value="Transparent"/>
+        <Setter Property="Foreground"         Value="{DynamicResource OnSurfaceVariantBrush}"/>
+        <Setter Property="BorderThickness"    Value="0"/>
+        <Setter Property="FocusVisualStyle"   Value="{x:Null}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="controls:ButtonProperties.CornerRadius">
+            <Setter.Value>
+                <CornerRadius>100</CornerRadius>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="controls:ButtonProperties.StateLayerBrush"
+                Value="{DynamicResource OnSurfaceVariantBrush}"/>
+        <Setter Property="controls:ButtonProperties.RippleBrush"
+                Value="{DynamicResource OnSurfaceVariantBrush}"/>
+        <Setter Property="Template" Value="{DynamicResource SmallRippleIconButtonTemplate}"/>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
 </ResourceDictionary>

@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -70,12 +71,25 @@ namespace BunBot.App.Views.UserControls
         public ModelSelectorDropdown()
         {
             InitializeComponent();
+            ModelPopup.CustomPopupPlacementCallback = PlacePopup;
+            ModelPopup.Opened += (_, _) => SyncListSelection(SelectedModel);
+        }
+
+        private static CustomPopupPlacement[] PlacePopup(Size popupSize, Size targetSize, Point offset)
+        {
+            // Align visible card left edge (after 10px shadow margin) flush with TriggerBorder left edge
+            return new[]
+            {
+                new CustomPopupPlacement(new Point(-10, targetSize.Height + 2), PopupPrimaryAxis.Horizontal),
+                new CustomPopupPlacement(new Point(-10, -popupSize.Height - 2), PopupPrimaryAxis.Horizontal)
+            };
         }
 
         private static void OnModelsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (ModelSelectorDropdown)d;
             control.ModelList.ItemsSource = e.NewValue as ObservableCollection<ModelMetadata>;
+            control.SyncListSelection(control.SelectedModel);
         }
 
         private static void OnSelectedModelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -84,10 +98,16 @@ namespace BunBot.App.Views.UserControls
             var model = e.NewValue as ModelMetadata;
 
             control.ModelNameText.Text = model?.Name ?? "Select a model";
+            control.SyncListSelection(model);
+        }
 
-            control.ModelList.SelectionChanged -= control.ModelList_SelectionChanged;
-            control.ModelList.SelectedItem = model;
-            control.ModelList.SelectionChanged += control.ModelList_SelectionChanged;
+        private void SyncListSelection(ModelMetadata? model)
+        {
+            ModelList.SelectionChanged -= ModelList_SelectionChanged;
+            ModelList.SelectedItem = model != null
+                ? ModelList.Items.OfType<ModelMetadata>().FirstOrDefault(m => m.Id == model.Id) ?? model
+                : null;
+            ModelList.SelectionChanged += ModelList_SelectionChanged;
         }
 
         private static void OnIsLockedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

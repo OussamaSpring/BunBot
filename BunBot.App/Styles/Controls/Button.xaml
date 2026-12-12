@@ -187,7 +187,7 @@
     <!-- ═══════════════════════════════════════════════
     ██████  FILLED SQUARE
     Background : PrimaryGradientBrush
-    Foreground : OnPrimaryBrush
+    Foreground : #FFFFFF
     Radius     : 12
     ═══════════════════════════════════════════════════ -->
     <Style x:Key="FilledSquareButton"
@@ -196,7 +196,7 @@
         <Setter Property="Padding"            Value="16,10,16,10"/>
         <Setter Property="Cursor"             Value="Hand"/>
         <Setter Property="Background"         Value="{DynamicResource PrimaryGradientBrush}"/>
-        <Setter Property="Foreground"         Value="{DynamicResource OnPrimaryBrush}"/>
+        <Setter Property="Foreground"         Value="#FFFFFF"/>
         <Setter Property="BorderThickness"    Value="0"/>
         <Setter Property="FocusVisualStyle"   Value="{x:Null}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>

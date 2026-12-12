@@ -8,7 +8,7 @@
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
-    Title="BunBot"
+    Title="BunBot (Beta)"
     Width="1515"
     Height="881"
     MinWidth="392"
