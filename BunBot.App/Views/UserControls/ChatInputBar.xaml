@@ -116,12 +116,11 @@
 
                 <TextBox
                     x:Name="TextBox"
+                    Style="{StaticResource BorderlessTextBox}"
                     FontSize="{StaticResource FontSize16}"
                     FontFamily="{StaticResource FontPrimary}"
-                    Background="Transparent"
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
                     CaretBrush="{DynamicResource PrimaryBrush}"
-                    BorderThickness="0"
                     AcceptsReturn="True"
                     TextWrapping="Wrap"
                     VerticalScrollBarVisibility="Hidden"

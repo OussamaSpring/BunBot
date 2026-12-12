@@ -39,13 +39,12 @@
             <TextBox x:Name="RenameBox"
                      Grid.Column="0"
                      Visibility="Collapsed"
+                     Style="{StaticResource BorderlessTextBox}"
                      FontFamily="{StaticResource FontPrimary}"
                      FontSize="{StaticResource FontSize14}"
                      Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                     Background="Transparent"
-                     BorderThickness="0"
+                     CaretBrush="{DynamicResource PrimaryBrush}"
                      VerticalAlignment="Center"
-                     FocusVisualStyle="{x:Null}"
                      KeyDown="RenameBox_KeyDown"
                      LostFocus="RenameBox_LostFocus"/>
 

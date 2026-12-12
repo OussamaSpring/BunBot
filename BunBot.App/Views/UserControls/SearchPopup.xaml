@@ -43,12 +43,11 @@
                     <TextBox
                         x:Name="QueryBox"
                         VerticalAlignment="Center"
-                        Background="Transparent"
-                        BorderThickness="0"
                         CaretBrush="{DynamicResource PrimaryBrush}"
                         FontFamily="{StaticResource FontPrimary}"
                         FontSize="{StaticResource FontSize16}"
                         Foreground="{DynamicResource OnSurfaceBrush}"
+                        Style="{StaticResource BorderlessTextBox}"
                         Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         TextChanged="QueryBox_TextChanged" />
                 </Grid>

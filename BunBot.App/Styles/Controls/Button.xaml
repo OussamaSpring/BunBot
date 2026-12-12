@@ -319,8 +319,8 @@
     ═══════════════════════════════════════════════════ -->
     <Style x:Key="TextSquareButton"
            TargetType="{x:Type controls:RippleButton}">
-        <Setter Property="MinHeight"          Value="40"/>
-        <Setter Property="Padding"            Value="16,10,16,10"/>
+        <Setter Property="Height"             Value="40"/>
+        <Setter Property="Padding"            Value="16,0,16,0"/>
         <Setter Property="Cursor"             Value="Hand"/>
         <Setter Property="Background"         Value="Transparent"/>
         <Setter Property="Foreground"         Value="{DynamicResource PrimaryBrush}"/>
@@ -345,6 +345,15 @@
                 <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}"/>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Fixed-size TextSquareButton for modal dialogs -->
+    <Style x:Key="DialogTextButton"
+           TargetType="{x:Type controls:RippleButton}"
+           BasedOn="{StaticResource TextSquareButton}">
+        <Setter Property="Width"   Value="96"/>
+        <Setter Property="Height"  Value="40"/>
+        <Setter Property="Padding" Value="8,0"/>
     </Style>
 
 

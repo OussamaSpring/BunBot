@@ -50,29 +50,13 @@
                     Grid.Column="2"
                     Padding="0"
                     VerticalAlignment="Center"
-                    materialDesign:HintAssist.Hint="Search..."
                     AutomationProperties.Name="Search"
-                    Background="Transparent"
-                    BorderThickness="0"
+                    CaretBrush="{DynamicResource PrimaryBrush}"
                     FontFamily="{StaticResource FontPrimary}"
                     FontSize="{StaticResource FontSize16}"
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                    TextChanged="SearchBox_TextChanged">
-                    <TextBox.Style>
-                        <Style TargetType="TextBox">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="TextBox">
-                                        <ScrollViewer
-                                            x:Name="PART_ContentHost"
-                                            Padding="0"
-                                            Focusable="False" />
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </TextBox.Style>
-                </TextBox>
+                    Style="{StaticResource BorderlessTextBox}"
+                    TextChanged="SearchBox_TextChanged" />
                 <!--  Clear button  -->
                 <materialDesign:PackIcon
                     x:Name="ClearButton"

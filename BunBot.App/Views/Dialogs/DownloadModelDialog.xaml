@@ -38,13 +38,13 @@
                     Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
                     CommandParameter="{x:Null}"
                     Foreground="{DynamicResource PrimaryBrush}"
-                    Style="{DynamicResource TextSquareButton}"
+                    Style="{DynamicResource DialogTextButton}"
                     Text="Cancel" />
                 <controls:RippleButton
                     Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
                     CommandParameter="Download"
                     Foreground="{DynamicResource PrimaryBrush}"
-                    Style="{DynamicResource TextSquareButton}"
+                    Style="{DynamicResource DialogTextButton}"
                     Text="Download" />
             </StackPanel>
         </StackPanel>

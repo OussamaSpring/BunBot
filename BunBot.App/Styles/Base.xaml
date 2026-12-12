@@ -16,6 +16,7 @@
         <!-- ── Controls ── -->
         <ResourceDictionary Source="Controls/Button.xaml"/>
         <ResourceDictionary Source="Controls/IconButton.xaml"/>
+        <ResourceDictionary Source="Controls/TextBox.xaml"/>
         
         
 
