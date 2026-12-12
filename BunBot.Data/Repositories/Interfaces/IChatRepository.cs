@@ -12,4 +12,8 @@ public interface IChatRepository
     Task UpdateTimestampAsync(string id);
     Task DeleteAsync(string id);
     Task DeleteAllAsync();
+    Task<int> ImportBundleAsync(
+        IEnumerable<ModelMetadata> models,
+        IEnumerable<Chat> chats,
+        IEnumerable<Message> messages);
 }

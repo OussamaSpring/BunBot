@@ -1,5 +1,6 @@
 ﻿using BunBot.Models;
 using BunBot.Services.Chat;
+using BunBot.Services.Documents;
 using BunBot.Services.Models;
 using BunBot.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -44,6 +45,7 @@ public class ChatViewModel : BaseViewModel
 {
     private readonly ChatService _chatService;
     private readonly ModelRegistry _modelRegistry;
+    private readonly DocumentContextService _documentContextService;
     private readonly Dispatcher _dispatcher;
 
     // ── State ─────────────────────────────────────────────────
@@ -93,22 +95,31 @@ public class ChatViewModel : BaseViewModel
     public bool CanSend => !string.IsNullOrWhiteSpace(InputText) && !IsInferring;
 
     public ObservableCollection<MessageItem> Messages { get; } = new();
+    public ObservableCollection<string> PendingAttachments { get; } = new();
 
     // ── Events ────────────────────────────────────────────────
     public event Action<string, string>? ChatTitleUpdated; // chatId, newTitle
     public event Action<Chat>? ChatCreated;
+    public event Action<string>? NotificationRequested;
 
     // ── Commands ──────────────────────────────────────────────
     public ICommand SendCommand { get; }
     public ICommand CancelCommand { get; }
+    public ICommand RegenerateCommand { get; }
     public ICommand ToggleTemporaryCommand { get; }
     public ICommand DeleteCurrentChatCommand { get; }
     public ICommand AttachFileCommand { get; }
+    public ICommand RemoveAttachmentCommand { get; }
 
-    public ChatViewModel(ChatService chatService, ModelRegistry modelRegistry, Dispatcher dispatcher)
+    public ChatViewModel(
+        ChatService chatService,
+        ModelRegistry modelRegistry,
+        DocumentContextService documentContextService,
+        Dispatcher dispatcher)
     {
         _chatService = chatService;
         _modelRegistry = modelRegistry;
+        _documentContextService = documentContextService;
         _dispatcher = dispatcher;
 
         _chatService.TokenReceived += OnTokenReceived;
@@ -122,6 +133,10 @@ public class ChatViewModel : BaseViewModel
         CancelCommand = new RelayCommand(
             () => _inferenceCts?.Cancel(),
             () => IsInferring);
+
+        RegenerateCommand = new AsyncRelayCommand(
+            async _ => await RegenerateAsync(),
+            _ => !IsInferring && Messages.Any(m => m.Role == "assistant"));
 
         ToggleTemporaryCommand = new RelayCommand(() =>
         {
@@ -138,6 +153,12 @@ public class ChatViewModel : BaseViewModel
         AttachFileCommand = new RelayCommand(() =>
         {
             // File picker — wired in code-behind in App layer
+        });
+
+        RemoveAttachmentCommand = new RelayCommand(p =>
+        {
+            if (p is string path)
+                PendingAttachments.Remove(path);
         });
     }
 
@@ -166,9 +187,19 @@ public class ChatViewModel : BaseViewModel
     {
         CurrentChat = null;
         Messages.Clear();
+        PendingAttachments.Clear();
         _tempHistory.Clear();
         InputText = string.Empty;
         OnPropertyChanged(nameof(IsNewChat));
+    }
+
+    public void AddAttachments(IEnumerable<string> filePaths)
+    {
+        foreach (var path in filePaths)
+        {
+            if (!string.IsNullOrWhiteSpace(path) && !PendingAttachments.Contains(path))
+                PendingAttachments.Add(path);
+        }
     }
 
     // ── Send ──────────────────────────────────────────────────
@@ -178,6 +209,8 @@ public class ChatViewModel : BaseViewModel
         var text = InputText.Trim();
         if (string.IsNullOrEmpty(text)) return;
 
+        var attachments = PendingAttachments.ToList();
+        PendingAttachments.Clear();
         InputText = string.Empty;
         _inferenceCts = new CancellationTokenSource();
 
@@ -195,19 +228,25 @@ public class ChatViewModel : BaseViewModel
 
         IsInferring = true;
 
-        if (IsTemporaryMode)
+        try
         {
-            await SendTemporaryAsync(text);
+            if (IsTemporaryMode)
+            {
+                await SendTemporaryAsync(text, attachments);
+            }
+            else
+            {
+                await SendPersistentAsync(text, attachments);
+            }
         }
-        else
+        finally
         {
-            await SendPersistentAsync(text);
+            _inferenceCts.Dispose();
+            _inferenceCts = null;
         }
-
-        _inferenceCts.Dispose();
     }
 
-    private async Task SendPersistentAsync(string text)
+    private async Task SendPersistentAsync(string text, IReadOnlyList<string> attachments)
     {
         try
         {
@@ -223,11 +262,15 @@ public class ChatViewModel : BaseViewModel
                 OnPropertyChanged(nameof(IsNewChat));
             }
 
-            var model = await _modelRegistry.GetModelByIdAsync(CurrentChat.ModelId)!;
+            var model = await _modelRegistry.GetModelByIdAsync(CurrentChat.ModelId)
+                ?? throw new InvalidOperationException("Bound model metadata not found.");
+
+            var attachmentContext = await ExtractAttachmentContextAsync(attachments, model.ContextSize);
 
             await _chatService.SendMessageAsync(
                 CurrentChat.Id, text,
-                model!.Temperature, model.MaxTokens,
+                model.Temperature, model.MaxTokens,
+                attachmentContext,
                 _inferenceCts!.Token);
         }
         catch (Exception ex)
@@ -236,16 +279,19 @@ public class ChatViewModel : BaseViewModel
         }
     }
 
-    private async Task SendTemporaryAsync(string text)
+    private async Task SendTemporaryAsync(string text, IReadOnlyList<string> attachments)
     {
         try
         {
             var activeModel = await _modelRegistry.GetActiveModelAsync()
                 ?? throw new InvalidOperationException("No model selected.");
 
+            var attachmentContext = await ExtractAttachmentContextAsync(attachments, activeModel.ContextSize);
+
             await foreach (var token in _chatService.SendTemporaryMessageAsync(
                 _tempHistory, text,
                 activeModel.Temperature, activeModel.MaxTokens,
+                attachmentContext,
                 _inferenceCts!.Token))
             {
                 OnTokenReceived(token);
@@ -255,10 +301,83 @@ public class ChatViewModel : BaseViewModel
             _tempHistory.Add(("assistant", _streamingMessage?.Content ?? string.Empty));
             OnInferenceCompleted();
         }
+        catch (OperationCanceledException)
+        {
+            // Keep partial response in temporary history
+            _tempHistory.Add(("assistant", _streamingMessage?.Content ?? string.Empty));
+            OnInferenceCompleted();
+        }
         catch (Exception ex)
         {
             OnInferenceError(ex.Message);
         }
+    }
+
+    private async Task RegenerateAsync()
+    {
+        if (IsInferring || Messages.Count == 0) return;
+
+        var lastAssistant = Messages.LastOrDefault(m => m.Role == "assistant");
+        if (lastAssistant == null) return;
+
+        lastAssistant.Content = string.Empty;
+        lastAssistant.IsStreaming = true;
+        _streamingMessage = lastAssistant;
+        _inferenceCts = new CancellationTokenSource();
+        IsInferring = true;
+
+        try
+        {
+            if (IsTemporaryMode)
+            {
+                var activeModel = await _modelRegistry.GetActiveModelAsync()
+                    ?? throw new InvalidOperationException("No model selected.");
+
+                await foreach (var token in _chatService.RegenerateTemporaryMessageAsync(
+                    _tempHistory, activeModel.Temperature, activeModel.MaxTokens, _inferenceCts.Token))
+                {
+                    OnTokenReceived(token);
+                }
+
+                _tempHistory.Add(("assistant", _streamingMessage.Content));
+                OnInferenceCompleted();
+            }
+            else if (CurrentChat != null)
+            {
+                var model = await _modelRegistry.GetModelByIdAsync(CurrentChat.ModelId)
+                    ?? throw new InvalidOperationException("Bound model metadata not found.");
+
+                await _chatService.RegenerateLastResponseAsync(
+                    CurrentChat.Id, model.Temperature, model.MaxTokens, _inferenceCts.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (IsTemporaryMode)
+                _tempHistory.Add(("assistant", _streamingMessage?.Content ?? string.Empty));
+            OnInferenceCompleted();
+        }
+        catch (Exception ex)
+        {
+            OnInferenceError(ex.Message);
+        }
+        finally
+        {
+            _inferenceCts.Dispose();
+            _inferenceCts = null;
+        }
+    }
+
+    private async Task<string?> ExtractAttachmentContextAsync(IReadOnlyList<string> attachments, int contextSize)
+    {
+        if (attachments.Count == 0)
+            return null;
+
+        var result = await _documentContextService.BuildContextAsync(attachments, contextSize, _inferenceCts!.Token);
+        foreach (var warning in result.Warnings)
+            NotificationRequested?.Invoke(warning);
+
+        return string.IsNullOrWhiteSpace(result.FormattedContext) ? null : result.FormattedContext;
     }
 
     // ── Streaming callbacks ───────────────────────────────────

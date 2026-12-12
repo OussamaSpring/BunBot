@@ -1,5 +1,6 @@
 ﻿using BunBot.Data.Repositories.Interfaces;
 using BunBot.Services.Chat;
+using BunBot.Services.Documents;
 using BunBot.Services.Models;
 using BunBot.Services.Runtime;
 using BunBot.ViewModels.Base;
@@ -33,11 +34,12 @@ public class MainViewModel : BaseViewModel
         ModelDownloader modelDownloader,
         IModelRuntime runtime,
         ISettingsRepository settingsRepository,
+        DocumentContextService documentContextService,
         SettingsViewModel settings,
         Dispatcher dispatcher)
     {
         Sidebar = new SidebarViewModel(chatService);
-        Chat = new ChatViewModel(chatService, modelRegistry, dispatcher);
+        Chat = new ChatViewModel(chatService, modelRegistry, documentContextService, dispatcher);
         ModelSelector = new ModelSelectorViewModel(modelRegistry, runtime);
         Settings = settings;
 

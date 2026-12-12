@@ -26,33 +26,47 @@ public class ModelDownloader
         Directory.CreateDirectory(modelFolder);
 
         var filePath = Path.Combine(modelFolder, model.FileName);
+        var tempPath = filePath + ".part";
 
-        using var http = new HttpClient();
-        using var response = await http.GetAsync(downloadUrl,
-            HttpCompletionOption.ResponseHeadersRead, ct);
-
-        response.EnsureSuccessStatusCode();
-
-        var totalBytes = response.Content.Headers.ContentLength ?? -1L;
-        var buffer = new byte[81920]; // 80KB buffer
-        long downloadedBytes = 0;
-
-        await using var contentStream = await response.Content.ReadAsStreamAsync(ct);
-        await using var fileStream = new FileStream(filePath, FileMode.Create,
-            FileAccess.Write, FileShare.None, buffer.Length, true);
-
-        int bytesRead;
-        while ((bytesRead = await contentStream.ReadAsync(buffer, ct)) > 0)
+        try
         {
-            await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
-            downloadedBytes += bytesRead;
+            using var http = new HttpClient();
+            using var response = await http.GetAsync(downloadUrl,
+                HttpCompletionOption.ResponseHeadersRead, ct);
 
-            if (totalBytes > 0)
-                progress?.Report((double)downloadedBytes / totalBytes * 100);
+            response.EnsureSuccessStatusCode();
+
+            var totalBytes = response.Content.Headers.ContentLength ?? model.SizeBytes;
+            var buffer = new byte[81920]; // 80KB buffer
+            long downloadedBytes = 0;
+
+            await using (var contentStream = await response.Content.ReadAsStreamAsync(ct))
+            await using (var fileStream = new FileStream(tempPath, FileMode.Create,
+                FileAccess.Write, FileShare.None, buffer.Length, true))
+            {
+                int bytesRead;
+                while ((bytesRead = await contentStream.ReadAsync(buffer, ct)) > 0)
+                {
+                    await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
+                    downloadedBytes += bytesRead;
+
+                    if (totalBytes > 0)
+                        progress?.Report((double)downloadedBytes / totalBytes * 100);
+                }
+            }
+
+            File.Move(tempPath, filePath, overwrite: true);
+        }
+        catch
+        {
+            if (File.Exists(tempPath))
+                File.Delete(tempPath);
+            throw;
         }
 
         // Update model record
         model.FolderPath = modelFolder;
+        model.DownloadUrl = downloadUrl;
         model.SizeBytes = new FileInfo(filePath).Length;
         model.IsDownloaded = true;
 
@@ -68,13 +82,16 @@ public class ModelDownloader
     public async Task DeleteModelAsync(string modelId)
     {
         var model = await _modelRepository.GetByIdAsync(modelId);
-
         if (model == null) return;
 
-        if (Directory.Exists(model.FolderPath))
+        if (!string.IsNullOrWhiteSpace(model.FolderPath) && Directory.Exists(model.FolderPath))
             Directory.Delete(model.FolderPath, recursive: true);
 
         await _modelRepository.SetDownloadedAsync(modelId, false);
+
+        var activeId = await _settingsRepository.GetValueAsync("ActiveModelId");
+        if (activeId == modelId)
+            await _settingsRepository.SetValueAsync("ActiveModelId", string.Empty);
     }
 
     private async Task<string> ResolveModelDirectoryAsync()

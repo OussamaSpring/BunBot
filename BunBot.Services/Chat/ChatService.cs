@@ -2,6 +2,7 @@
 using BunBot.Models;
 using BunBot.Services.Models;
 using BunBot.Services.Runtime;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace BunBot.Services.Chat;
@@ -67,9 +68,27 @@ public class ChatService
 
     // ── Inference ────────────────────────────────────────────
 
-    public async Task SendMessageAsync(string chatId, string userContent,
-        double temperature, int maxTokens, CancellationToken ct = default)
+    public async Task SendMessageAsync(
+        string chatId,
+        string userContent,
+        double temperature,
+        int maxTokens,
+        CancellationToken ct = default)
+        => await SendMessageAsync(chatId, userContent, temperature, maxTokens, attachmentContext: null, ct);
+
+    public async Task SendMessageAsync(
+        string chatId,
+        string userContent,
+        double temperature,
+        int maxTokens,
+        string? attachmentContext,
+        CancellationToken ct = default)
     {
+        var chat = await _chatRepository.GetByIdAsync(chatId)
+            ?? throw new InvalidOperationException($"Chat '{chatId}' not found.");
+
+        await EnsureModelLoadedAsync(chat.ModelId, ct);
+
         // 1. Save user message
         var userMessage = new Message
         {
@@ -92,15 +111,57 @@ public class ChatService
             await _chatRepository.UpdateTitleAsync(chatId, autoTitle);
         }
 
-        // 3. Build history for context
-        var history = allMessages.Select(m => (m.Role, m.Content)).ToList();
+        // 3. Build history for context (injecting attached document context on the active turn)
+        var history = allMessages
+            .Select((m, idx) =>
+            {
+                var content = idx == allMessages.Count - 1 && !string.IsNullOrWhiteSpace(attachmentContext)
+                    ? $"{attachmentContext}\n\n{m.Content}"
+                    : m.Content;
+                return (m.Role, content);
+            })
+            .ToList();
 
-        // 4. Stream inference
+        await StreamAndSaveAssistantMessageAsync(chatId, history, temperature, maxTokens, ct);
+    }
+
+    public async Task RegenerateLastResponseAsync(
+        string chatId,
+        double temperature,
+        int maxTokens,
+        CancellationToken ct = default)
+    {
+        var chat = await _chatRepository.GetByIdAsync(chatId)
+            ?? throw new InvalidOperationException($"Chat '{chatId}' not found.");
+
+        await EnsureModelLoadedAsync(chat.ModelId, ct);
+
+        var allMessages = (await _messageRepository.GetByChatIdAsync(chatId)).ToList();
+        if (allMessages.Count > 0 && allMessages[^1].Role == "assistant")
+        {
+            await _messageRepository.DeleteAsync(allMessages[^1].Id);
+            allMessages.RemoveAt(allMessages.Count - 1);
+        }
+
+        if (allMessages.Count == 0)
+            throw new InvalidOperationException("No message available to regenerate from.");
+
+        var history = allMessages.Select(m => (m.Role, m.Content)).ToList();
+        await StreamAndSaveAssistantMessageAsync(chatId, history, temperature, maxTokens, ct);
+    }
+
+    private async Task StreamAndSaveAssistantMessageAsync(
+        string chatId,
+        List<(string Role, string Content)> history,
+        double temperature,
+        int maxTokens,
+        CancellationToken ct)
+    {
         var fullResponse = new StringBuilder();
 
         try
         {
-            await foreach (var token in _runtime.InferAsync(history, maxTokens, ct))
+            await foreach (var token in _runtime.InferAsync(history, temperature, maxTokens, ct))
             {
                 fullResponse.Append(token);
                 TokenReceived?.Invoke(token);
@@ -116,7 +177,6 @@ public class ChatService
             return;
         }
 
-        // 5. Save assistant message
         var assistantMessage = new Message
         {
             Id = Guid.NewGuid().ToString(),
@@ -133,14 +193,58 @@ public class ChatService
 
     // ── Temporary chat (no persistence) ──────────────────────
 
+    public IAsyncEnumerable<string> SendTemporaryMessageAsync(
+        List<(string Role, string Content)> history,
+        string userContent,
+        double temperature,
+        int maxTokens,
+        CancellationToken ct = default)
+        => SendTemporaryMessageAsync(history, userContent, temperature, maxTokens, attachmentContext: null, ct);
+
     public async IAsyncEnumerable<string> SendTemporaryMessageAsync(
         List<(string Role, string Content)> history,
-        string userContent, double temperature, int maxTokens,
-        CancellationToken ct = default)
+        string userContent,
+        double temperature,
+        int maxTokens,
+        string? attachmentContext,
+        [EnumeratorCancellation] CancellationToken ct = default)
     {
-        history.Add(("user", userContent));
+        var activeModel = await _registry.GetActiveModelAsync()
+            ?? throw new InvalidOperationException("No model selected.");
 
-        await foreach (var token in _runtime.InferAsync(history, maxTokens, ct))
+        await EnsureModelLoadedAsync(activeModel.Id, ct);
+
+        var promptContent = string.IsNullOrWhiteSpace(attachmentContext)
+            ? userContent
+            : $"{attachmentContext}\n\n{userContent}";
+
+        history.Add(("user", promptContent));
+
+        await foreach (var token in _runtime.InferAsync(history, temperature, maxTokens, ct))
+        {
+            if (ct.IsCancellationRequested) yield break;
+            yield return token;
+        }
+    }
+
+    public async IAsyncEnumerable<string> RegenerateTemporaryMessageAsync(
+        List<(string Role, string Content)> history,
+        double temperature,
+        int maxTokens,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        var activeModel = await _registry.GetActiveModelAsync()
+            ?? throw new InvalidOperationException("No model selected.");
+
+        await EnsureModelLoadedAsync(activeModel.Id, ct);
+
+        if (history.Count > 0 && history[^1].Role == "assistant")
+            history.RemoveAt(history.Count - 1);
+
+        if (history.Count == 0)
+            throw new InvalidOperationException("No message available to regenerate from.");
+
+        await foreach (var token in _runtime.InferAsync(history, temperature, maxTokens, ct))
         {
             if (ct.IsCancellationRequested) yield break;
             yield return token;
@@ -149,17 +253,26 @@ public class ChatService
 
     // ── Model loading ─────────────────────────────────────────
 
-    public async Task LoadModelAsync(string modelId, CancellationToken ct = default)
+    public async Task<ModelMetadata> EnsureModelLoadedAsync(string modelId, CancellationToken ct = default)
     {
         var model = await _registry.GetModelByIdAsync(modelId)
-            ?? throw new InvalidOperationException($"Model '{modelId}' not found.");
+            ?? throw new InvalidOperationException($"The model for this chat ('{modelId}') was not found.");
 
-        if (!model.IsDownloaded)
-            throw new InvalidOperationException($"Model '{modelId}' is not downloaded.");
+        if (!model.IsDownloaded || !File.Exists(model.FullModelPath))
+            throw new InvalidOperationException(
+                $"The model '{model.Name}' is not installed. Re-download it in Settings → Models or start a new chat.");
 
-        await _runtime.LoadModelAsync(
-            modelId, model.FullModelPath,
-            model.ContextSize, model.Threads,
-            model.GpuLayers, ct);
+        if (!_runtime.IsModelLoaded || _runtime.LoadedModelId != modelId)
+        {
+            await _runtime.LoadModelAsync(
+                model.Id, model.FullModelPath,
+                model.ContextSize, model.Threads,
+                model.GpuLayers, ct);
+        }
+
+        return model;
     }
+
+    public async Task LoadModelAsync(string modelId, CancellationToken ct = default)
+        => await EnsureModelLoadedAsync(modelId, ct);
 }

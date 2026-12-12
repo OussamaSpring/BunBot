@@ -1,14 +1,19 @@
 ﻿using BunBot.Services.Runtime;
 using LLama;
 using LLama.Common;
+using LLama.Sampling;
+using LLama.Transformers;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace BunBot.Services;
 
 public class LlamaCppRuntime : IModelRuntime
 {
+    private const string DefaultSystemPrompt =
+        "You are BunBot, a helpful, concise local AI assistant.";
+
     private LLamaWeights? _weights;
-    private LLamaContext? _context;
     private ModelParams? _modelParams;
 
     public bool IsModelLoaded => _weights != null;
@@ -18,6 +23,7 @@ public class LlamaCppRuntime : IModelRuntime
     {
         return Task.Run(() =>
         {
+            ct.ThrowIfCancellationRequested();
             UnloadModel(); // Unload any existing model before loading a new one
 
             _modelParams = new ModelParams(modelPath)
@@ -28,39 +34,36 @@ public class LlamaCppRuntime : IModelRuntime
             };
 
             _weights = LLamaWeights.LoadFromFile(_modelParams);
-            _context = _weights.CreateContext(_modelParams);
             LoadedModelId = modelId;
-
         }, ct);
     }
 
-    public async IAsyncEnumerable<string> InferAsync(IEnumerable<(string Role, string Content)> history, int maxTokens, [EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<string> InferAsync(
+        IEnumerable<(string Role, string Content)> history,
+        double temperature,
+        int maxTokens,
+        [EnumeratorCancellation] CancellationToken ct = default)
     {
-        if (_weights == null || _context == null)
-            throw new InvalidOperationException("No model loaded");
+        if (_weights == null || _modelParams == null)
+            throw new InvalidOperationException("No model loaded.");
 
-        var executor = new InteractiveExecutor(_context);
-        var session = new ChatSession(executor);
+        var executor = new StatelessExecutor(_weights, _modelParams)
+        {
+            ApplyTemplate = false
+        };
 
-        // Build the prompt from history
-        var messages = history.Select(h => new ChatHistory.Message(
-            h.Role == "user" ? AuthorRole.User : AuthorRole.Assistant,
-            h.Content
-            )).ToList();
-
-        session.History.Messages.AddRange(messages);
+        var prompt = FormatPrompt(_weights, history);
 
         var inferParams = new InferenceParams
         {
             MaxTokens = maxTokens,
-            AntiPrompts = new List<string> { "User:", "\nUser:" }
+            SamplingPipeline = new DefaultSamplingPipeline
+            {
+                Temperature = (float)temperature
+            }
         };
 
-        // Get the last user message as the prompt
-        var lastUserMessage = history.LastOrDefault(h => h.Role == "user").Content ?? string.Empty;
-
-        await foreach (var token in session.ChatAsync(
-            new ChatHistory.Message(AuthorRole.User, lastUserMessage), inferParams, ct))
+        await foreach (var token in executor.InferAsync(prompt, inferParams, ct))
         {
             if (ct.IsCancellationRequested)
                 yield break;
@@ -69,12 +72,43 @@ public class LlamaCppRuntime : IModelRuntime
         }
     }
 
+    private static string FormatPrompt(
+        LLamaWeights weights,
+        IEnumerable<(string Role, string Content)> history)
+    {
+        try
+        {
+            var template = new LLamaTemplate(weights, strict: false)
+            {
+                AddAssistant = true
+            };
+            template.Add("system", DefaultSystemPrompt);
+
+            foreach (var (role, content) in history)
+                template.Add(role, content);
+
+            var formatted = PromptTemplateTransformer.ToModelPrompt(template);
+            if (!string.IsNullOrWhiteSpace(formatted))
+                return formatted;
+        }
+        catch
+        {
+            // Fall back to generic role formatting if a GGUF lacks a chat template
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"System: {DefaultSystemPrompt}");
+        foreach (var (role, content) in history)
+            sb.AppendLine($"{role}: {content}");
+        sb.Append("assistant: ");
+        return sb.ToString();
+    }
+
     public void UnloadModel()
     {
-        _context?.Dispose();
         _weights?.Dispose();
-        _context = null;
         _weights = null;
+        _modelParams = null;
         LoadedModelId = null;
     }
 

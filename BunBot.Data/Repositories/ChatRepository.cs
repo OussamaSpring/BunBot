@@ -78,4 +78,54 @@ public class ChatRepository : IChatRepository
         using var db = _connection.CreateConnection();
         await db.ExecuteAsync("DELETE FROM Chats");
     }
+
+    public async Task<int> ImportBundleAsync(
+        IEnumerable<ModelMetadata> models,
+        IEnumerable<Chat> chats,
+        IEnumerable<Message> messages)
+    {
+        using var db = _connection.CreateConnection();
+        await db.OpenAsync();
+        using var tx = db.BeginTransaction();
+
+        foreach (var model in models)
+        {
+            await db.ExecuteAsync(@"
+                INSERT OR IGNORE INTO Models
+                    (Id, Name, FileName, FolderPath, ContextSize, Temperature,
+                     MaxTokens, Threads, GpuLayers, SizeBytes, ParameterSize,
+                     Description, Rating, DownloadUrl, Tags, IsDownloaded, CreatedAt)
+                VALUES
+                    (@Id, @Name, @FileName, '', @ContextSize, @Temperature,
+                     @MaxTokens, @Threads, @GpuLayers, @SizeBytes, @ParameterSize,
+                     @Description, @Rating, @DownloadUrl, @Tags, 0, @CreatedAt)",
+                model, tx);
+        }
+
+        var messagesByChat = messages.ToLookup(m => m.ChatId);
+        int importedChats = 0;
+
+        foreach (var chat in chats)
+        {
+            var rows = await db.ExecuteAsync(@"
+                INSERT OR IGNORE INTO Chats (Id, Title, ModelId, CreatedAt, UpdatedAt)
+                VALUES (@Id, @Title, @ModelId, @CreatedAt, @UpdatedAt)",
+                chat, tx);
+
+            if (rows > 0)
+            {
+                importedChats++;
+                foreach (var msg in messagesByChat[chat.Id])
+                {
+                    await db.ExecuteAsync(@"
+                        INSERT OR IGNORE INTO Messages (Id, ChatId, Role, Content, CreatedAt)
+                        VALUES (@Id, @ChatId, @Role, @Content, @CreatedAt)",
+                        msg, tx);
+                }
+            }
+        }
+
+        tx.Commit();
+        return importedChats;
+    }
 }

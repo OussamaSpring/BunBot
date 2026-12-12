@@ -5,6 +5,7 @@ using BunBot.Data.Repositories;
 using BunBot.Data.Repositories.Interfaces;
 using BunBot.Services;
 using BunBot.Services.Chat;
+using BunBot.Services.Documents;
 using BunBot.Services.Models;
 using BunBot.Services.Runtime;
 using BunBot.ViewModels;
@@ -50,6 +51,11 @@ public partial class App : Application
         services.AddSingleton<ModelRegistry>();
         services.AddSingleton<ModelDownloader>();
         services.AddSingleton<ChatService>();
+        services.AddSingleton<DataTransferService>();
+        services.AddSingleton<IDocumentExtractor, PlainTextExtractor>();
+        services.AddSingleton<IDocumentExtractor, DocxTextExtractor>();
+        services.AddSingleton<IDocumentExtractor, PdfTextExtractor>();
+        services.AddSingleton<DocumentContextService>();
 
         // App services
         services.AddSingleton(dispatcher);
