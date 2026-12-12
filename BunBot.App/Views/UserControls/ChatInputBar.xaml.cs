@@ -197,6 +197,7 @@ namespace BunBot.App.Views.UserControls
                 _updatingText = true;
                 Text = TextBox.Text;
                 _updatingText = false;
+                CommandManager.InvalidateRequerySuggested();
             }
             RefreshVisualState();
         }

@@ -3,22 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:BunBot.App.Controls"
              x:Name="Root"
-             Height="52"
+             Height="44"
              Cursor="Hand"
              MouseEnter="Item_MouseEnter"
              MouseLeave="Item_MouseLeave"
              MouseLeftButtonUp="Item_MouseLeftButtonUp">
 
-    <Grid>
+    <Grid Background="Transparent">
 
         <!-- ── Hover / Selected background ── -->
         <Border x:Name="HoverBackground"
                 Background="{DynamicResource SurfaceContainerHighBrush}"
-                CornerRadius="100"
+                CornerRadius="22"
                 Opacity="0"/>
 
-        <!-- ── Main content row ── -->
-        <Grid Margin="16,0">
+        <!-- ── Main content row (M3: 16dp leading, 12dp visual trailing) ── -->
+        <Grid Margin="16,0,4,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -52,7 +52,8 @@
             <controls:RippleButton
                 x:Name="MoreButton"
                 Grid.Column="1"
-                Style="{DynamicResource StandardRoundIconButton}"
+                Margin="4,0,0,0"
+                Style="{DynamicResource SmallStandardRoundIconButton}"
                 PackIconKind="DotsVertical"
                 Visibility="Collapsed"
                 VerticalAlignment="Center"
@@ -63,46 +64,72 @@
         <!-- ── Context popup (Rename / Delete) ── -->
         <Popup x:Name="ContextPopup"
                PlacementTarget="{Binding ElementName=MoreButton}"
-               Placement="Right"
+               Placement="Bottom"
+               HorizontalOffset="30"
+               VerticalOffset="0"
                StaysOpen="False"
                AllowsTransparency="True"
-               PopupAnimation="Fade">
+               PopupAnimation="Fade"
+               Closed="ContextPopup_Closed">
 
             <Border Background="{DynamicResource SurfaceContainerLowBrush}"
                     CornerRadius="12"
-                    MinWidth="140"
-                    Margin="4,0,0,0"
+                    Width="128"
+                    Padding="4"
+                    Margin="8"
                     Effect="{StaticResource Elevation2}">
+
+                <Border.Resources>
+                    <Style x:Key="ContextMenuItemButton" TargetType="Button">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="12,8"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bg"
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="8"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SurfaceContainerHighBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Border.Resources>
 
                 <StackPanel>
 
                     <!-- Rename -->
-                    <Border x:Name="RenameOption"
-                            Padding="16,12"
-                            Cursor="Hand"
-                            MouseLeftButtonUp="RenameOption_Click"
-                            MouseEnter="ContextOption_MouseEnter"
-                            MouseLeave="ContextOption_MouseLeave">
+                    <Button x:Name="RenameOption"
+                            Style="{StaticResource ContextMenuItemButton}"
+                            Click="RenameOption_Click">
                         <TextBlock Text="Rename"
                                    FontFamily="{StaticResource FontPrimary}"
                                    FontSize="{StaticResource FontSize14}"
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource OnSurfaceBrush}"/>
-                    </Border>
+                    </Button>
 
                     <!-- Delete -->
-                    <Border x:Name="DeleteOption"
-                            Padding="16,12"
-                            Cursor="Hand"
-                            MouseLeftButtonUp="DeleteOption_Click"
-                            MouseEnter="ContextOption_MouseEnter"
-                            MouseLeave="ContextOption_MouseLeave">
+                    <Button x:Name="DeleteOption"
+                            Style="{StaticResource ContextMenuItemButton}"
+                            Click="DeleteOption_Click">
                         <TextBlock Text="Delete"
                                    FontFamily="{StaticResource FontPrimary}"
                                    FontSize="{StaticResource FontSize14}"
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource ErrorBrush}"/>
-                    </Border>
+                    </Button>
 
                 </StackPanel>
             </Border>

@@ -102,7 +102,14 @@ namespace BunBot.App.Views.UserControls
         {
             // Keep highlight if selected
             HoverBackground.Opacity = IsSelected ? 1 : 0;
-            MoreButton.Visibility = Visibility.Collapsed;
+            if (!ContextPopup.IsOpen)
+                MoreButton.Visibility = Visibility.Collapsed;
+        }
+
+        private void ContextPopup_Closed(object? sender, EventArgs e)
+        {
+            if (!IsMouseOver)
+                MoreButton.Visibility = Visibility.Collapsed;
         }
 
         // ──────────────────────────────────────────────
@@ -133,22 +140,10 @@ namespace BunBot.App.Views.UserControls
             ContextPopup.IsOpen = true;
         }
 
-        private void ContextOption_MouseEnter(object sender, MouseEventArgs e)
-        {
-            if (sender is Border b)
-                b.Background = (Brush)FindResource("SurfaceContainerHighBrush");
-        }
-
-        private void ContextOption_MouseLeave(object sender, MouseEventArgs e)
-        {
-            if (sender is Border b)
-                b.Background = Brushes.Transparent;
-        }
-
         // ──────────────────────────────────────────────
         //  Rename — switch to inline TextBox
         // ──────────────────────────────────────────────
-        private void RenameOption_Click(object sender, MouseButtonEventArgs e)
+        private void RenameOption_Click(object sender, RoutedEventArgs e)
         {
             ContextPopup.IsOpen = false;
             StartRename();
@@ -205,9 +200,8 @@ namespace BunBot.App.Views.UserControls
         // ──────────────────────────────────────────────
         //  Delete
         // ──────────────────────────────────────────────
-        private void DeleteOption_Click(object sender, MouseButtonEventArgs e)
+        private void DeleteOption_Click(object sender, RoutedEventArgs e)
         {
-            e.Handled = true;
             ContextPopup.IsOpen = false;
 
             object? param = string.IsNullOrEmpty(ChatId) ? CommandParameter : ChatId;
