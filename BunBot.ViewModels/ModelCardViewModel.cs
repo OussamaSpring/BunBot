@@ -8,6 +8,7 @@ namespace BunBot.ViewModels
     {
         private bool _isDownloading;
         private double _downloadProgress;
+        private string _downloadStatusText = string.Empty;
 
         public ModelMetadata? Model { get; set; }
         public string Name { get; set; } = string.Empty;
@@ -26,6 +27,12 @@ namespace BunBot.ViewModels
         {
             get => _downloadProgress;
             set => SetProperty(ref _downloadProgress, value);
+        }
+
+        public string DownloadStatusText
+        {
+            get => _downloadStatusText;
+            set => SetProperty(ref _downloadStatusText, value);
         }
 
         public ICommand? DeleteCommand { get; set; }

@@ -98,15 +98,24 @@
                         Text="{Binding FileSize, ElementName=Root}" />
                 </StackPanel>
 
-                <!--  Download progress bar (visible while downloading)  -->
-                <ProgressBar
-                    Height="4"
+                <!--  Download progress + speed (visible while downloading)  -->
+                <StackPanel
                     Margin="0,8,0,0"
-                    Foreground="{DynamicResource PrimaryBrush}"
-                    Maximum="100"
-                    Minimum="0"
-                    Visibility="{Binding IsDownloading, ElementName=Root, Converter={StaticResource BoolToVisibility}}"
-                    Value="{Binding DownloadProgress, ElementName=Root}" />
+                    Visibility="{Binding IsDownloading, ElementName=Root, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock
+                        Margin="0,0,0,4"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        Style="{StaticResource LabelSmall}"
+                        Text="{Binding DownloadStatusText, ElementName=Root}" />
+                    <ProgressBar
+                        Height="4"
+                        Background="{DynamicResource SurfaceVariantBrush}"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{Binding DownloadProgress, ElementName=Root}" />
+                </StackPanel>
             </StackPanel>
 
 

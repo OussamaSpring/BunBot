@@ -247,12 +247,14 @@ public class SettingsViewModel : BaseViewModel
         {
             card.IsDownloading = true;
             card.DownloadProgress = 0;
+            card.DownloadStatusText = "Starting download...";
         }
 
-        var progress = new Progress<double>(pct =>
+        var progress = new Progress<ModelDownloadProgress>(p =>
         {
-            if (card != null)
-                card.DownloadProgress = pct;
+            if (card == null) return;
+            card.DownloadProgress = p.Percentage;
+            card.DownloadStatusText = FormatDownloadStatus(p);
         });
 
         try
@@ -260,9 +262,14 @@ public class SettingsViewModel : BaseViewModel
             await _modelDownloader.DownloadModelAsync(model, model.DownloadUrl, progress, cts.Token);
             await LoadInstalledModelsAsync();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
             // Partial file cleaned up by ModelDownloader
+        }
+        catch (Exception ex)
+        {
+            if (card != null)
+                card.DownloadStatusText = $"Failed: {ex.Message}";
         }
         finally
         {
@@ -272,8 +279,21 @@ public class SettingsViewModel : BaseViewModel
             {
                 card.IsDownloading = false;
                 card.DownloadProgress = 0;
+                card.DownloadStatusText = string.Empty;
             }
         }
+    }
+
+    private static string FormatDownloadStatus(ModelDownloadProgress p)
+    {
+        static string FormatBytes(long bytes) => bytes >= 1024L * 1024 * 1024
+            ? $"{bytes / (1024.0 * 1024.0 * 1024.0):0.00} GB"
+            : $"{bytes / (1024.0 * 1024.0):0.0} MB";
+
+        var speedMb = p.BytesPerSecond / (1024.0 * 1024.0);
+        var downloaded = FormatBytes(p.BytesDownloaded);
+        var total = p.TotalBytes > 0 ? $" / {FormatBytes(p.TotalBytes)}" : string.Empty;
+        return $"{p.Percentage:0}% • {downloaded}{total} • {speedMb:0.0} MB/s";
     }
 
     private void CancelDownload(string modelId)

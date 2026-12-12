@@ -57,19 +57,25 @@
                     Foreground="{DynamicResource OnSurfaceVariantBrush}"
                     Style="{StaticResource BorderlessTextBox}"
                     TextChanged="SearchBox_TextChanged" />
-                <!--  Clear button  -->
-                <materialDesign:PackIcon
+                <!--  Clear button (36x36 hit area around 16x16 icon)  -->
+                <Border
                     x:Name="ClearButton"
                     Grid.Column="3"
-                    Width="16"
-                    Height="16"
-                    Margin="8,0,8,0"
+                    Width="36"
+                    Height="36"
                     VerticalAlignment="Center"
+                    Background="Transparent"
                     Cursor="Hand"
-                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                    Kind="Close"
                     MouseLeftButtonUp="ClearSearch_Click"
-                    Visibility="Collapsed" />
+                    Visibility="Collapsed">
+                    <materialDesign:PackIcon
+                        Width="16"
+                        Height="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        Kind="Close" />
+                </Border>
             </Grid>
         </Border>
 
@@ -96,6 +102,7 @@
                             Description="{Binding Description}"
                             DownloadCommand="{Binding DownloadCommand}"
                             DownloadProgress="{Binding DownloadProgress}"
+                            DownloadStatusText="{Binding DownloadStatusText}"
                             FileSize="{Binding FileSize}"
                             IsDownloading="{Binding IsDownloading}"
                             ModelName="{Binding Name}"

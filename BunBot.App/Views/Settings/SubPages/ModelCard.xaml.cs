@@ -92,6 +92,16 @@ namespace BunBot.App.Views.Settings.SubPages
             set => SetValue(DownloadProgressProperty, value);
         }
 
+        public static readonly DependencyProperty DownloadStatusTextProperty =
+            DependencyProperty.Register(nameof(DownloadStatusText), typeof(string),
+                typeof(ModelCard), new PropertyMetadata(string.Empty));
+
+        public string DownloadStatusText
+        {
+            get => (string)GetValue(DownloadStatusTextProperty);
+            set => SetValue(DownloadStatusTextProperty, value);
+        }
+
         // ── Data properties ──
         public static readonly DependencyProperty ModelNameProperty =
             DependencyProperty.Register(nameof(ModelName), typeof(string),

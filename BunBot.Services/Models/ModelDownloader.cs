@@ -1,7 +1,14 @@
 ﻿using BunBot.Data.Repositories.Interfaces;
 using BunBot.Models;
+using System.Diagnostics;
 
 namespace BunBot.Services.Models;
+
+public sealed record ModelDownloadProgress(
+    double Percentage,
+    long BytesDownloaded,
+    long TotalBytes,
+    double BytesPerSecond);
 
 public class ModelDownloader
 {
@@ -15,10 +22,21 @@ public class ModelDownloader
         _settingsRepository = settingsRepository;
     }
 
-    public async Task DownloadModelAsync(
+    public Task DownloadModelAsync(
         ModelMetadata model,
         string downloadUrl,
         IProgress<double>? progress = null,
+        CancellationToken ct = default)
+        => DownloadModelAsync(
+            model,
+            downloadUrl,
+            progress == null ? null : new Progress<ModelDownloadProgress>(p => progress.Report(p.Percentage)),
+            ct);
+
+    public async Task DownloadModelAsync(
+        ModelMetadata model,
+        string downloadUrl,
+        IProgress<ModelDownloadProgress>? progress,
         CancellationToken ct = default)
     {
         var modelsDir = await ResolveModelDirectoryAsync();
@@ -30,7 +48,9 @@ public class ModelDownloader
 
         try
         {
-            using var http = new HttpClient();
+            using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("BunBot/1.0");
+
             using var response = await http.GetAsync(downloadUrl,
                 HttpCompletionOption.ResponseHeadersRead, ct);
 
@@ -39,6 +59,11 @@ public class ModelDownloader
             var totalBytes = response.Content.Headers.ContentLength ?? model.SizeBytes;
             var buffer = new byte[81920]; // 80KB buffer
             long downloadedBytes = 0;
+
+            var sw = Stopwatch.StartNew();
+            long lastReportMs = 0;
+            long lastReportBytes = 0;
+            double smoothedSpeed = 0;
 
             await using (var contentStream = await response.Content.ReadAsStreamAsync(ct))
             await using (var fileStream = new FileStream(tempPath, FileMode.Create,
@@ -50,10 +75,28 @@ public class ModelDownloader
                     await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
                     downloadedBytes += bytesRead;
 
-                    if (totalBytes > 0)
-                        progress?.Report((double)downloadedBytes / totalBytes * 100);
+                    var elapsedMs = sw.ElapsedMilliseconds;
+                    if (elapsedMs - lastReportMs >= 200)
+                    {
+                        var deltaSeconds = (elapsedMs - lastReportMs) / 1000.0;
+                        var instantSpeed = deltaSeconds > 0
+                            ? (downloadedBytes - lastReportBytes) / deltaSeconds
+                            : 0;
+                        smoothedSpeed = smoothedSpeed <= 0
+                            ? instantSpeed
+                            : (smoothedSpeed * 0.7) + (instantSpeed * 0.3);
+
+                        lastReportMs = elapsedMs;
+                        lastReportBytes = downloadedBytes;
+
+                        var pct = totalBytes > 0 ? (double)downloadedBytes / totalBytes * 100.0 : 0;
+                        progress?.Report(new ModelDownloadProgress(pct, downloadedBytes, totalBytes, smoothedSpeed));
+                    }
                 }
             }
+
+            if (totalBytes > 0)
+                progress?.Report(new ModelDownloadProgress(100, downloadedBytes, totalBytes, smoothedSpeed));
 
             File.Move(tempPath, filePath, overwrite: true);
         }
