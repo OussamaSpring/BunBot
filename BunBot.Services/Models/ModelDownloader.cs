@@ -8,7 +8,8 @@ public sealed record ModelDownloadProgress(
     double Percentage,
     long BytesDownloaded,
     long TotalBytes,
-    double BytesPerSecond);
+    double BytesPerSecond,
+    TimeSpan? EstimatedRemaining);
 
 public class ModelDownloader
 {
@@ -90,13 +91,16 @@ public class ModelDownloader
                         lastReportBytes = downloadedBytes;
 
                         var pct = totalBytes > 0 ? (double)downloadedBytes / totalBytes * 100.0 : 0;
-                        progress?.Report(new ModelDownloadProgress(pct, downloadedBytes, totalBytes, smoothedSpeed));
+                        TimeSpan? eta = totalBytes > 0 && smoothedSpeed > 0
+                            ? TimeSpan.FromSeconds(Math.Max(0, (totalBytes - downloadedBytes) / smoothedSpeed))
+                            : null;
+                        progress?.Report(new ModelDownloadProgress(pct, downloadedBytes, totalBytes, smoothedSpeed, eta));
                     }
                 }
             }
 
             if (totalBytes > 0)
-                progress?.Report(new ModelDownloadProgress(100, downloadedBytes, totalBytes, smoothedSpeed));
+                progress?.Report(new ModelDownloadProgress(100, downloadedBytes, totalBytes, smoothedSpeed, TimeSpan.Zero));
 
             File.Move(tempPath, filePath, overwrite: true);
         }

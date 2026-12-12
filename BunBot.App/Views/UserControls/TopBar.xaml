@@ -46,7 +46,7 @@
                 <!-- NewChat mode: activate temporary chat -->
                 <controls:RippleButton
                     Style="{DynamicResource StandardRoundIconButton}"
-                    PackIconKind="ChatOutline" 
+                    PackIconKind="Incognito" 
                     x:Name="TemporaryButton"
                     ToolTip="Temporary chat"
                     Visibility="Visible"

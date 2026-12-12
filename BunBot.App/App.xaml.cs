@@ -64,8 +64,5 @@ public partial class App : Application
         // ViewModels
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<SettingsViewModel>();
-        //services.AddSingleton<ChatViewModel>();
-        //services.AddSingleton<ModelSelectorViewModel>();
-        //services.AddSingleton<SidebarViewModel>();
     }
 }

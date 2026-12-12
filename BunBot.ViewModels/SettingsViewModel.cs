@@ -290,10 +290,23 @@ public class SettingsViewModel : BaseViewModel
             ? $"{bytes / (1024.0 * 1024.0 * 1024.0):0.00} GB"
             : $"{bytes / (1024.0 * 1024.0):0.0} MB";
 
+        static string FormatEta(TimeSpan eta)
+        {
+            if (eta.TotalHours >= 1)
+                return $"~{(int)eta.TotalHours}h {eta.Minutes}m left";
+            if (eta.TotalMinutes >= 1)
+                return $"~{eta.Minutes}m {eta.Seconds}s left";
+            return $"~{Math.Max(1, eta.Seconds)}s left";
+        }
+
         var speedMb = p.BytesPerSecond / (1024.0 * 1024.0);
         var downloaded = FormatBytes(p.BytesDownloaded);
         var total = p.TotalBytes > 0 ? $" / {FormatBytes(p.TotalBytes)}" : string.Empty;
-        return $"{p.Percentage:0}% • {downloaded}{total} • {speedMb:0.0} MB/s";
+        var etaPart = p.EstimatedRemaining is { } eta && p.Percentage < 100
+            ? $" • {FormatEta(eta)}"
+            : string.Empty;
+
+        return $"{p.Percentage:0}% • {downloaded}{total} • {speedMb:0.0} MB/s{etaPart}";
     }
 
     private void CancelDownload(string modelId)

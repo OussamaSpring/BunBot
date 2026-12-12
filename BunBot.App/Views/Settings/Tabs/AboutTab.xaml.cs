@@ -23,8 +23,7 @@ namespace BunBot.App.Views.Settings.Tabs
         }
         private void GitHubLabel_Click(object sender, MouseButtonEventArgs e)
         {
-            // TODO: Change the GitHub link to the actual repository link of the project
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/OussamaSpring")
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/OussamaSpring/BunBot")
             {
                 UseShellExecute = true
             });

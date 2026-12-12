@@ -14,6 +14,7 @@
     MinWidth="392"
     MinHeight="640"
     Background="{DynamicResource SurfaceBrush}"
+    Icon="pack://application:,,,/Assets/Images/Icon.png"
     PreviewKeyDown="Window_PreviewKeyDown"
     mc:Ignorable="d">
 
@@ -84,7 +85,7 @@
             <uc:Sidebar
                 x:Name="SideBar"
                 Grid.Column="0"
-                Panel.ZIndex="20"
+                Panel.ZIndex="0"
                 HorizontalAlignment="Left"
                 Chats="{Binding Sidebar.Chats}"
                 NewChatCommand="{Binding Sidebar.NewChatCommand}"

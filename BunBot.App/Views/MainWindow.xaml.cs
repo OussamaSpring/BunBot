@@ -218,6 +218,7 @@ namespace BunBot.App.Views
                 _isDrawerOpen = false;
                 SidebarColumn.Width = GridLength.Auto;
                 Grid.SetColumnSpan(SideBar, 1);
+                Panel.SetZIndex(SideBar, 0);
                 SideBar.IsOverlayMode = false;
                 SideBar.Visibility = Visibility.Visible;
                 _sidebarTranslate.BeginAnimation(TranslateTransform.XProperty, null);
@@ -234,6 +235,7 @@ namespace BunBot.App.Views
 
             _isDrawerOpen = true;
             ShowScrim();
+            Panel.SetZIndex(SideBar, 20);
             SideBar.Visibility = Visibility.Visible;
 
             var anim = new DoubleAnimation(-280, 0, TimeSpan.FromMilliseconds(220))
@@ -254,8 +256,12 @@ namespace BunBot.App.Views
             };
             anim.Completed += (_, _) =>
             {
-                if (!_isDrawerOpen && _isSmallLayout)
-                    SideBar.Visibility = Visibility.Collapsed;
+                if (!_isDrawerOpen)
+                {
+                    Panel.SetZIndex(SideBar, 0);
+                    if (_isSmallLayout)
+                        SideBar.Visibility = Visibility.Collapsed;
+                }
             };
             _sidebarTranslate.BeginAnimation(TranslateTransform.XProperty, anim);
 
@@ -315,6 +321,9 @@ namespace BunBot.App.Views
 
         private void OpenSettingsWindow()
         {
+            if (_isDrawerOpen)
+                CloseDrawer();
+
             ShowScrim();
 
             var settingsWindow = new SettingsWindow(isCompact: ActualWidth < SmallBreakpoint)
@@ -344,6 +353,10 @@ namespace BunBot.App.Views
                 if (!_isSearchOpen && !_isDrawerOpen)
                     HideScrim();
                 _mainViewModel.NotifySettingsClosed();
+
+                if (WindowState == WindowState.Minimized)
+                    WindowState = WindowState.Normal;
+                Activate();
             };
 
             CenterSettingsWindow(settingsWindow);

@@ -216,8 +216,9 @@ namespace BunBot.App.Views.Settings
 
             fade.Completed += (_, _) =>
             {
-                // Notify MainWindow to hide scrim
+                // Notify MainWindow to hide scrim and restore focus before closing
                 RaiseEvent(new RoutedEventArgs(ClosingAnimationCompleteEvent));
+                Owner?.Activate();
                 Close();
             };
 
