@@ -49,6 +49,34 @@
                     <local:TemporaryChatView x:Name="TemporaryChatViewControl" Visibility="Collapsed" />
                 </Grid>
 
+                <!--  In-app active download indicator pill  -->
+                <Border
+                    Grid.Row="1"
+                    Margin="24,12"
+                    Padding="14,8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource SurfaceContainerHighBrush}"
+                    CornerRadius="20"
+                    Cursor="Hand"
+                    Effect="{StaticResource Elevation2}"
+                    MouseLeftButtonUp="DownloadPill_Click"
+                    Visibility="{Binding Settings.HasActiveDownloads, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon
+                            Width="16"
+                            Height="16"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource PrimaryBrush}"
+                            Kind="Download" />
+                        <TextBlock
+                            Foreground="{DynamicResource OnSurfaceBrush}"
+                            Style="{StaticResource LabelMedium}"
+                            Text="{Binding Settings.ActiveDownloadSummary}" />
+                    </StackPanel>
+                </Border>
+
                 <!--  Notification toast banner  -->
                 <Border
                     x:Name="ToastBanner"

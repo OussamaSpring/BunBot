@@ -55,7 +55,7 @@
                 <!-- TemporaryActive mode: exit temporary chat -->
                 <controls:RippleButton
                     Style="{DynamicResource StandardRoundIconButton}"
-                    PackIconKind="ChatOutline" 
+                    PackIconKind="Incognito" 
                     Foreground="{DynamicResource PrimaryBrush}"
                     Background="{DynamicResource PrimaryFixedBrush}"
                     x:Name="ExitTemporaryButton"

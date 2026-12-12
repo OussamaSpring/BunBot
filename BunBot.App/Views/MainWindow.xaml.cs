@@ -1,11 +1,14 @@
-﻿using BunBot.App.Views.Dialogs;
+﻿using BunBot.App.Services;
+using BunBot.App.Views.Dialogs;
 using BunBot.App.Views.Settings;
 using BunBot.App.Views.UserControls;
 using BunBot.Models;
+using BunBot.Services.Runtime;
 using BunBot.ViewModels;
 using BunBot.ViewModels.Base;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -20,11 +23,13 @@ namespace BunBot.App.Views
         private const double SmallBreakpoint = 800;
 
         private readonly MainViewModel _mainViewModel;
+        private readonly TrayService _trayService;
         private readonly DispatcherTimer _toastTimer;
         private readonly TranslateTransform _sidebarTranslate = new();
         private bool _isSmallLayout;
         private bool _isDrawerOpen;
         private bool _isSearchOpen;
+        private bool _isExplicitExit;
 
         public MainWindow()
         {
@@ -33,6 +38,14 @@ namespace BunBot.App.Views
             _mainViewModel = ServiceLocator.Get<MainViewModel>();
             DataContext = _mainViewModel;
             SideBar.RenderTransform = _sidebarTranslate;
+
+            _trayService = new TrayService();
+            _trayService.RestoreRequested += () => Dispatcher.Invoke(RestoreFromTray);
+            _trayService.ExitRequested += () => Dispatcher.Invoke(() =>
+            {
+                _isExplicitExit = true;
+                Close();
+            });
 
             _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
             _toastTimer.Tick += (_, _) =>
@@ -73,6 +86,15 @@ namespace BunBot.App.Views
             {
                 if (e.PropertyName == nameof(ModelSelectorViewModel.ActiveModel))
                     SyncTopBarState();
+            };
+
+            _mainViewModel.Settings.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(SettingsViewModel.ActiveDownloadSummary)
+                    or nameof(SettingsViewModel.HasActiveDownloads))
+                {
+                    _trayService.UpdateStatus(_mainViewModel.Settings.ActiveDownloadSummary);
+                }
             };
 
             _mainViewModel.Chat.AttachFileRequested += OnAttachFileRequested;
@@ -186,6 +208,36 @@ namespace BunBot.App.Views
             ToastBanner.Visibility = Visibility.Visible;
             _toastTimer.Stop();
             _toastTimer.Start();
+        }
+
+        private void DownloadPill_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (_mainViewModel.OpenSettingsCommand.CanExecute(null))
+                _mainViewModel.OpenSettingsCommand.Execute(null);
+        }
+
+        private void RestoreFromTray()
+        {
+            Show();
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            Activate();
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (!_isExplicitExit && _mainViewModel.Settings.HasActiveDownloads)
+            {
+                e.Cancel = true;
+                Hide();
+                _trayService.ShowBalloon("BunBot", "Model download continues in the background. Click the tray icon to reopen.");
+                return;
+            }
+
+            _mainViewModel.Settings.CancelAllDownloads();
+            ServiceLocator.Get<IModelRuntime>().UnloadModel();
+            _trayService.Dispose();
+            base.OnClosing(e);
         }
 
         #endregion

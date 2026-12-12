@@ -1,6 +1,8 @@
 ﻿using BunBot.Data.Repositories.Interfaces;
 using BunBot.Models;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
 
 namespace BunBot.Services.Models;
 
@@ -52,60 +54,41 @@ public class ModelDownloader
             using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("BunBot/1.0");
 
-            using var response = await http.GetAsync(downloadUrl,
-                HttpCompletionOption.ResponseHeadersRead, ct);
+            long existingBytes = File.Exists(tempPath) ? new FileInfo(tempPath).Length : 0;
+            using var request = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
+            if (existingBytes > 0)
+                request.Headers.Range = new RangeHeaderValue(existingBytes, null);
 
-            response.EnsureSuccessStatusCode();
+            using var response = await http.SendAsync(
+                request, HttpCompletionOption.ResponseHeadersRead, ct);
 
-            var totalBytes = response.Content.Headers.ContentLength ?? model.SizeBytes;
-            var buffer = new byte[81920]; // 80KB buffer
-            long downloadedBytes = 0;
-
-            var sw = Stopwatch.StartNew();
-            long lastReportMs = 0;
-            long lastReportBytes = 0;
-            double smoothedSpeed = 0;
-
-            await using (var contentStream = await response.Content.ReadAsStreamAsync(ct))
-            await using (var fileStream = new FileStream(tempPath, FileMode.Create,
-                FileAccess.Write, FileShare.None, buffer.Length, true))
+            // If existing .part is already >= remote size or invalid range, restart cleanly
+            if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
             {
-                int bytesRead;
-                while ((bytesRead = await contentStream.ReadAsync(buffer, ct)) > 0)
-                {
-                    await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
-                    downloadedBytes += bytesRead;
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+                existingBytes = 0;
 
-                    var elapsedMs = sw.ElapsedMilliseconds;
-                    if (elapsedMs - lastReportMs >= 200)
-                    {
-                        var deltaSeconds = (elapsedMs - lastReportMs) / 1000.0;
-                        var instantSpeed = deltaSeconds > 0
-                            ? (downloadedBytes - lastReportBytes) / deltaSeconds
-                            : 0;
-                        smoothedSpeed = smoothedSpeed <= 0
-                            ? instantSpeed
-                            : (smoothedSpeed * 0.7) + (instantSpeed * 0.3);
-
-                        lastReportMs = elapsedMs;
-                        lastReportBytes = downloadedBytes;
-
-                        var pct = totalBytes > 0 ? (double)downloadedBytes / totalBytes * 100.0 : 0;
-                        TimeSpan? eta = totalBytes > 0 && smoothedSpeed > 0
-                            ? TimeSpan.FromSeconds(Math.Max(0, (totalBytes - downloadedBytes) / smoothedSpeed))
-                            : null;
-                        progress?.Report(new ModelDownloadProgress(pct, downloadedBytes, totalBytes, smoothedSpeed, eta));
-                    }
-                }
+                using var retryResponse = await http.GetAsync(
+                    downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+                retryResponse.EnsureSuccessStatusCode();
+                await StreamResponseToFileAsync(retryResponse, tempPath, existingBytes, model.SizeBytes, progress, ct);
             }
+            else
+            {
+                response.EnsureSuccessStatusCode();
+                bool isPartial = response.StatusCode == HttpStatusCode.PartialContent;
+                if (!isPartial)
+                    existingBytes = 0;
 
-            if (totalBytes > 0)
-                progress?.Report(new ModelDownloadProgress(100, downloadedBytes, totalBytes, smoothedSpeed, TimeSpan.Zero));
+                await StreamResponseToFileAsync(response, tempPath, existingBytes, model.SizeBytes, progress, ct);
+            }
 
             File.Move(tempPath, filePath, overwrite: true);
         }
-        catch
+        catch (OperationCanceledException)
         {
+            // Explicit user cancellation cleans up partial files
             if (File.Exists(tempPath))
                 File.Delete(tempPath);
             throw;
@@ -124,6 +107,63 @@ public class ModelDownloader
             await _modelRepository.UpdateAsync(model);
 
         await _modelRepository.SetDownloadedAsync(model.Id, true);
+    }
+
+    private static async Task StreamResponseToFileAsync(
+        HttpResponseMessage response,
+        string tempPath,
+        long existingBytes,
+        long fallbackTotalBytes,
+        IProgress<ModelDownloadProgress>? progress,
+        CancellationToken ct)
+    {
+        var totalBytes = response.Content.Headers.ContentRange?.Length
+            ?? (response.Content.Headers.ContentLength is long len ? existingBytes + len : fallbackTotalBytes);
+
+        var buffer = new byte[81920]; // 80KB buffer
+        long downloadedBytes = existingBytes;
+
+        var sw = Stopwatch.StartNew();
+        long lastReportMs = 0;
+        long lastReportBytes = existingBytes;
+        double smoothedSpeed = 0;
+
+        var mode = existingBytes > 0 ? FileMode.Append : FileMode.Create;
+        await using (var contentStream = await response.Content.ReadAsStreamAsync(ct))
+        await using (var fileStream = new FileStream(tempPath, mode,
+            FileAccess.Write, FileShare.None, buffer.Length, true))
+        {
+            int bytesRead;
+            while ((bytesRead = await contentStream.ReadAsync(buffer, ct)) > 0)
+            {
+                await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
+                downloadedBytes += bytesRead;
+
+                var elapsedMs = sw.ElapsedMilliseconds;
+                if (elapsedMs - lastReportMs >= 200)
+                {
+                    var deltaSeconds = (elapsedMs - lastReportMs) / 1000.0;
+                    var instantSpeed = deltaSeconds > 0
+                        ? (downloadedBytes - lastReportBytes) / deltaSeconds
+                        : 0;
+                    smoothedSpeed = smoothedSpeed <= 0
+                        ? instantSpeed
+                        : (smoothedSpeed * 0.7) + (instantSpeed * 0.3);
+
+                    lastReportMs = elapsedMs;
+                    lastReportBytes = downloadedBytes;
+
+                    var pct = totalBytes > 0 ? (double)downloadedBytes / totalBytes * 100.0 : 0;
+                    TimeSpan? eta = totalBytes > 0 && smoothedSpeed > 0
+                        ? TimeSpan.FromSeconds(Math.Max(0, (totalBytes - downloadedBytes) / smoothedSpeed))
+                        : null;
+                    progress?.Report(new ModelDownloadProgress(pct, downloadedBytes, totalBytes, smoothedSpeed, eta));
+                }
+            }
+        }
+
+        if (totalBytes > 0)
+            progress?.Report(new ModelDownloadProgress(100, downloadedBytes, totalBytes, smoothedSpeed, TimeSpan.Zero));
     }
 
     public async Task DeleteModelAsync(string modelId)
