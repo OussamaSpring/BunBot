@@ -3,6 +3,7 @@ using BunBot.Models;
 using BunBot.Services.Models;
 using BunBot.ViewModels.Base;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows.Input;
 
 namespace BunBot.ViewModels;
@@ -23,6 +24,7 @@ public class SettingsViewModel : BaseViewModel
     private ModelsSubPage _modelsSubPage = ModelsSubPage.None;
     private string _selectedTheme = "System";
     private string _downloadSearchQuery = string.Empty;
+    private string _modelsDirectory = string.Empty;
 
     public SettingsTab ActiveTab
     {
@@ -56,6 +58,12 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    public string ModelsDirectory
+    {
+        get => _modelsDirectory;
+        set => SetProperty(ref _modelsDirectory, value);
+    }
+
     public ObservableCollection<ModelMetadata> InstalledModels { get; } = new();
     public ObservableCollection<ModelMetadata> RemoteModels { get; } = new();
     public ObservableCollection<ModelMetadata> FilteredRemoteModels { get; } = new();
@@ -75,6 +83,7 @@ public class SettingsViewModel : BaseViewModel
     public event Action? DeleteAllChatsRequested;
     public event Action<ModelMetadata>? DeleteModelRequested;
     public event Action<ModelMetadata>? DownloadModelRequested;
+    public event Action? ChangeModelsDirectoryRequested;
 
     #endregion
 
@@ -89,6 +98,7 @@ public class SettingsViewModel : BaseViewModel
     public ICommand ExportDataCommand { get; }
     public ICommand ImportDataCommand { get; }
     public ICommand DeleteAllChatsCommand { get; }
+    public ICommand ChangeModelsDirectoryCommand { get; }
 
     #endregion
 
@@ -133,6 +143,7 @@ public class SettingsViewModel : BaseViewModel
         ExportDataCommand = new RelayCommand(() => ExportDataRequested?.Invoke());
         ImportDataCommand = new RelayCommand(() => ImportDataRequested?.Invoke());
         DeleteAllChatsCommand = new RelayCommand(() => DeleteAllChatsRequested?.Invoke());
+        ChangeModelsDirectoryCommand = new RelayCommand(() => ChangeModelsDirectoryRequested?.Invoke());
     }
 
     // ── Init ──────────────────────────────────────────────────
@@ -142,6 +153,25 @@ public class SettingsViewModel : BaseViewModel
         var theme = await _settingsRepository.GetValueAsync("Theme");
         _selectedTheme = theme ?? "System";
         OnPropertyChanged(nameof(SelectedTheme));
+
+        var dir = await _settingsRepository.GetValueAsync("ModelsDirectory");
+        if (string.IsNullOrWhiteSpace(dir))
+        {
+            dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "BunBot", "Models");
+        }
+        ModelsDirectory = dir;
+    }
+
+    public async Task SetModelsDirectoryAsync(string directoryPath)
+    {
+        if (string.IsNullOrWhiteSpace(directoryPath))
+            return;
+
+        Directory.CreateDirectory(directoryPath);
+        await _settingsRepository.SetValueAsync("ModelsDirectory", directoryPath);
+        ModelsDirectory = directoryPath;
     }
 
     // ── Navigation ────────────────────────────────────────────
@@ -174,7 +204,7 @@ public class SettingsViewModel : BaseViewModel
     {
         await RunBusyAsync("Fetching catalog...", async () =>
         {
-            const string catalogUrl = "https://your-cdn.com/bunbot-catalog.json";
+            const string catalogUrl = "https://raw.githubusercontent.com/OussamaSpring/BunBot/main/bunbot-catalog.json";
             try
             {
                 var models = await _modelRegistry.FetchRemoteCatalogAsync(catalogUrl);

@@ -44,6 +44,7 @@ namespace BunBot.App.Views.Settings
             _vm.DeleteAllChatsRequested += OnDeleteAllChatsRequested;
             _vm.DeleteModelRequested += OnDeleteModelRequested;
             _vm.DownloadModelRequested += OnDownloadModelRequested;
+            _vm.ChangeModelsDirectoryRequested += OnChangeModelsDirectoryRequested;
 
             Closed += (_, _) =>
             {
@@ -53,6 +54,7 @@ namespace BunBot.App.Views.Settings
                 _vm.DeleteAllChatsRequested -= OnDeleteAllChatsRequested;
                 _vm.DeleteModelRequested -= OnDeleteModelRequested;
                 _vm.DownloadModelRequested -= OnDownloadModelRequested;
+                _vm.ChangeModelsDirectoryRequested -= OnChangeModelsDirectoryRequested;
             };
 
             Loaded += (_, _) =>
@@ -114,6 +116,7 @@ namespace BunBot.App.Views.Settings
         private async void OnDeleteAllChatsRequested() => await OnDeleteAllChatsRequestedAsync();
         private async void OnDeleteModelRequested(ModelMetadata model) => await OnDeleteModelRequestedAsync(_vm, model);
         private async void OnDownloadModelRequested(ModelMetadata model) => await OnDownloadModelRequestedAsync(_vm, model);
+        private async void OnChangeModelsDirectoryRequested() => await OnChangeModelsDirectoryRequestedAsync();
 
         #region Settings Actions
 
@@ -175,6 +178,18 @@ namespace BunBot.App.Views.Settings
                 await vm.DownloadModelAsync(model);
                 await ServiceLocator.Get<MainViewModel>().ModelSelector.LoadInstalledModelsAsync();
             }
+        }
+
+        private async Task OnChangeModelsDirectoryRequestedAsync()
+        {
+            var dlg = new OpenFolderDialog
+            {
+                Title = "Select default models download folder",
+                InitialDirectory = _vm.ModelsDirectory
+            };
+
+            if (dlg.ShowDialog(this) == true)
+                await _vm.SetModelsDirectoryAsync(dlg.FolderName);
         }
 
         #endregion
