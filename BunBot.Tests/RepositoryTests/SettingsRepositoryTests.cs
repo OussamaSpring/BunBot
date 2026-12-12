@@ -1,29 +1,45 @@
-﻿using BunBot.Data.Repositories.Interfaces;
+﻿using BunBot.Data.Database;
+using BunBot.Data.Repositories;
+using BunBot.Data.Repositories.Interfaces;
 
-namespace BunBot.Tests.RepositoryTests
+namespace BunBot.Tests.RepositoryTests;
+
+public class SettingsRepositoryTests : IDisposable
 {
-    public class SettingsRepositoryTest
+    private readonly string _tempDir;
+    private readonly ISettingsRepository _settingsRepository;
+
+    public SettingsRepositoryTests()
     {
-        private readonly ISettingsRepository _settingsRepository;
+        _tempDir = Path.Combine(Path.GetTempPath(), "BunBotTests_" + Guid.NewGuid().ToString("N"));
+        var dbPath = Path.Combine(_tempDir, "test.db");
+        var connection = new DatabaseConnection(dbPath);
+        new DatabaseInitializer(connection).Initialize();
+        _settingsRepository = new SettingsRepository(connection);
+    }
 
-        public SettingsRepositoryTest()
-        {
-            //var services = new ServiceCollection();
-            //_settingsRepository = new SettingsRepository();
-        }
+    [Fact]
+    public async Task SetAndGetValueAsync_PersistsAndUpdatesSetting()
+    {
+        await _settingsRepository.SetValueAsync("Theme", "Dark");
+        var retrieved = await _settingsRepository.GetValueAsync("Theme");
+        Assert.Equal("Dark", retrieved);
+    }
 
-        [Fact]
-        public async Task TestGetValueAsync()
-        {
-            string testKey = "Theme";
-            string testValue = "Light";
-            // Set the value
-            await _settingsRepository.SetValueAsync(testKey, testValue);
-            // Get the value
-            var retrievedValue = await _settingsRepository.GetValueAsync(testKey);
-            // Assert that the retrieved value matches the set value
-            Assert.Equal(testValue, retrievedValue);
+    [Fact]
+    public async Task Initialize_SeedsDefaultSettings()
+    {
+        var theme = await _settingsRepository.GetValueAsync("Theme");
+        var version = await _settingsRepository.GetValueAsync("AppVersion");
 
-        }
+        Assert.Equal("System", theme);
+        Assert.Equal("1.0.0", version);
+    }
+
+    public void Dispose()
+    {
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        if (Directory.Exists(_tempDir))
+            Directory.Delete(_tempDir, recursive: true);
     }
 }
