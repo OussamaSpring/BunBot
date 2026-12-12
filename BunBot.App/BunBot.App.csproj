@@ -58,6 +58,7 @@
     <None Remove="Assets\Icons\Full_Logo.svg" />
     <None Remove="Assets\Icons\Icon.svg" />
     <None Remove="Assets\Images\Full_Logo.png" />
+    <None Remove="Assets\Images\Icon.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -76,6 +77,9 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Assets\Images\Full_Logo.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Images\Icon.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
   </ItemGroup>

@@ -31,7 +31,7 @@
                                                FontFamily="{StaticResource FontPrimary}"
                                                FontSize="{StaticResource FontSize16}"
                                                Foreground="{DynamicResource OnSurfaceBrush}"/>
-                                    <TextBlock Text="{Binding Size}"
+                                    <TextBlock Text="{Binding FormattedSize}"
                                                FontFamily="{StaticResource FontPrimary}"
                                                FontSize="{StaticResource FontSize12}"
                                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
@@ -65,7 +65,7 @@
                                         Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#0A000000"/>
+                                <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -97,7 +97,7 @@
                            FontSize="{StaticResource FontSize14}"
                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
                            VerticalAlignment="Center"
-                           Text="Default-model-name"
+                           Text="Select a model"
                            />
 
                 <Viewbox x:Name="ChevronIcon"

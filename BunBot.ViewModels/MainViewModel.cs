@@ -52,6 +52,17 @@ public class MainViewModel : BaseViewModel
         Chat.ChatCreated += chat => Sidebar.AddChatToTop(chat);
         Chat.ChatTitleUpdated += (id, title) => Sidebar.UpdateChatTitle(id, title);
 
+        // When a chat is deleted from sidebar, clear active chat if it was open
+        Sidebar.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SidebarViewModel.SelectedChat) &&
+                Sidebar.SelectedChat == null &&
+                Chat.CurrentChat != null)
+            {
+                Chat.ClearChat();
+            }
+        };
+
 
         OpenSettingsCommand = new AsyncRelayCommand(
         async _ =>

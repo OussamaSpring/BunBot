@@ -1,0 +1,115 @@
+<UserControl
+    x:Class="BunBot.App.Views.UserControls.SearchPopup"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:BunBot.App.Controls"
+    x:Name="Root"
+    MaxWidth="720"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Top">
+
+    <Border
+        Margin="16,24,16,16"
+        Background="{DynamicResource SurfaceContainerLowBrush}"
+        CornerRadius="28"
+        Effect="{StaticResource Elevation3}">
+        <StackPanel>
+            <!--  Search header row  -->
+            <Grid Height="56" Margin="8,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <controls:RippleButton
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Click="BackButton_Click"
+                    PackIconKind="ArrowLeft"
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    ToolTip="Close search" />
+
+                <Grid Grid.Column="1" Margin="8,0">
+                    <TextBlock
+                        x:Name="PlaceholderText"
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource FontPrimary}"
+                        FontSize="{StaticResource FontSize16}"
+                        Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        IsHitTestVisible="False"
+                        Opacity="0.6"
+                        Text="Search chats..." />
+                    <TextBox
+                        x:Name="QueryBox"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        CaretBrush="{DynamicResource PrimaryBrush}"
+                        FontFamily="{StaticResource FontPrimary}"
+                        FontSize="{StaticResource FontSize16}"
+                        Foreground="{DynamicResource OnSurfaceBrush}"
+                        Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        TextChanged="QueryBox_TextChanged" />
+                </Grid>
+
+                <controls:RippleButton
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Click="ClearOrClose_Click"
+                    PackIconKind="Close"
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    ToolTip="Clear" />
+            </Grid>
+
+            <Separator Height="1" Background="{DynamicResource OutlineVariantBrush}" />
+
+            <!--  Results list  -->
+            <ListBox
+                x:Name="ResultsList"
+                MaxHeight="320"
+                Padding="8"
+                Background="Transparent"
+                BorderThickness="0"
+                ItemsSource="{Binding Chats}"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                SelectionChanged="ResultsList_SelectionChanged">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="16,12" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border
+                                        x:Name="ItemBorder"
+                                        Padding="{TemplateBinding Padding}"
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="12">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SurfaceContainerHighBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock
+                            FontFamily="{StaticResource FontPrimary}"
+                            FontSize="{StaticResource FontSize14}"
+                            Foreground="{DynamicResource OnSurfaceBrush}"
+                            Text="{Binding Title}"
+                            TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,31 +1,53 @@
-﻿using System.Collections.ObjectModel;
+﻿using BunBot.Models;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 
 namespace BunBot.App.Views.UserControls
 {
     public partial class Sidebar : UserControl
     {
-        // Constants ------------------------------------
         private const double ExpandedWidth = 320;
         private const double CollapsedWidth = 80;
-
-        // State  ---------------------------------------
+        private const double OverlayWidth = 280;
 
         private bool _isCollapsed = false;
+
+        public event Action? CloseDrawerRequested;
 
         #region Dependency Properties
 
         public static readonly DependencyProperty ChatsProperty =
-            DependencyProperty.Register(nameof(Chats), typeof(ObservableCollection<ChatListItemViewModel>),
+            DependencyProperty.Register(nameof(Chats), typeof(ObservableCollection<Chat>),
                 typeof(Sidebar), new PropertyMetadata(null));
 
-        public ObservableCollection<ChatListItemViewModel> Chats
+        public ObservableCollection<Chat> Chats
         {
-            get => (ObservableCollection<ChatListItemViewModel>)GetValue(ChatsProperty);
+            get => (ObservableCollection<Chat>)GetValue(ChatsProperty);
             set => SetValue(ChatsProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedChatProperty =
+            DependencyProperty.Register(nameof(SelectedChat), typeof(Chat),
+                typeof(Sidebar), new PropertyMetadata(null, OnSelectedChatChanged));
+
+        public Chat? SelectedChat
+        {
+            get => (Chat?)GetValue(SelectedChatProperty);
+            set => SetValue(SelectedChatProperty, value);
+        }
+
+        public static readonly DependencyProperty IsOverlayModeProperty =
+            DependencyProperty.Register(nameof(IsOverlayMode), typeof(bool),
+                typeof(Sidebar), new PropertyMetadata(false, OnIsOverlayModeChanged));
+
+        public bool IsOverlayMode
+        {
+            get => (bool)GetValue(IsOverlayModeProperty);
+            set => SetValue(IsOverlayModeProperty, value);
         }
 
         public static readonly DependencyProperty NewChatCommandProperty =
@@ -58,6 +80,36 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(SettingsCommandProperty, value);
         }
 
+        public static readonly DependencyProperty SelectChatCommandProperty =
+            DependencyProperty.Register(nameof(SelectChatCommand), typeof(ICommand),
+                typeof(Sidebar), new PropertyMetadata(null));
+
+        public ICommand? SelectChatCommand
+        {
+            get => (ICommand?)GetValue(SelectChatCommandProperty);
+            set => SetValue(SelectChatCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty RenameChatCommandProperty =
+            DependencyProperty.Register(nameof(RenameChatCommand), typeof(ICommand),
+                typeof(Sidebar), new PropertyMetadata(null));
+
+        public ICommand? RenameChatCommand
+        {
+            get => (ICommand?)GetValue(RenameChatCommandProperty);
+            set => SetValue(RenameChatCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty DeleteChatCommandProperty =
+            DependencyProperty.Register(nameof(DeleteChatCommand), typeof(ICommand),
+                typeof(Sidebar), new PropertyMetadata(null));
+
+        public ICommand? DeleteChatCommand
+        {
+            get => (ICommand?)GetValue(DeleteChatCommandProperty);
+            set => SetValue(DeleteChatCommandProperty, value);
+        }
+
         #endregion
 
 
@@ -66,17 +118,61 @@ namespace BunBot.App.Views.UserControls
             InitializeComponent();
         }
 
+        private static void OnIsOverlayModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var sidebar = (Sidebar)d;
+            bool overlay = (bool)e.NewValue;
+            if (overlay)
+            {
+                sidebar._isCollapsed = false;
+                sidebar.BeginAnimation(WidthProperty, null);
+                sidebar.Width = OverlayWidth;
+                sidebar.ApplyCollapsedState(false, animate: false);
+            }
+            else
+            {
+                sidebar.BeginAnimation(WidthProperty, null);
+                sidebar.Width = sidebar._isCollapsed ? CollapsedWidth : ExpandedWidth;
+            }
+        }
+
+        private static void OnSelectedChatChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var sidebar = (Sidebar)d;
+            sidebar.Dispatcher.BeginInvoke(sidebar.SyncSelectedItemHighlight);
+        }
+
+        private void SyncSelectedItemHighlight()
+        {
+            var selectedId = SelectedChat?.Id;
+            for (int i = 0; i < ChatList.Items.Count; i++)
+            {
+                if (ChatList.ItemContainerGenerator.ContainerFromIndex(i) is ContentPresenter cp &&
+                    VisualTreeHelper.GetChildrenCount(cp) > 0 &&
+                    VisualTreeHelper.GetChild(cp, 0) is ChatListItem item)
+                {
+                    item.IsSelected = !string.IsNullOrEmpty(selectedId) && item.ChatId == selectedId;
+                }
+            }
+        }
+
         private void HamburgerButton_Click(object sender, RoutedEventArgs e)
         {
+            if (IsOverlayMode)
+            {
+                CloseDrawerRequested?.Invoke();
+                return;
+            }
+
             _isCollapsed = !_isCollapsed;
-            ApplyCollapsedState(_isCollapsed);
+            ApplyCollapsedState(_isCollapsed, animate: true);
         }
 
 
-        private void ApplyCollapsedState(bool collapsed)
+        private void ApplyCollapsedState(bool collapsed, bool animate = true)
         {
-            // Animate width ----------------------------
-            AnimateWidth(collapsed ? CollapsedWidth : ExpandedWidth);
+            if (animate)
+                AnimateWidth(collapsed ? CollapsedWidth : ExpandedWidth);
 
             // Logo ----------------------------
 
@@ -94,22 +190,11 @@ namespace BunBot.App.Views.UserControls
             }
 
             AnimateSwapVisibility(LogoExpanded, LogoCollapsed, collapsed);
-
-            // New chat ----------------------------
             AnimateSwapVisibility(NewChatExpanded, NewChatCollapsed, collapsed);
-
-            // Search ----------------------------
             AnimateSwapVisibility(SearchExpanded, SearchCollapsed, collapsed);
-
-            // Your chats label — hidden when collapsed ----------------------------
             AnimateVisibility(YourChatsLabel, !collapsed);
-
-            // Chat list — hidden when collapsed ----------------------------
             AnimateVisibility(ChatList, !collapsed);
-
-            // Settings ----------------------------
             AnimateSwapVisibility(SettingsExpanded, SettingsCollapsed, collapsed);
-
         }
 
         #region Animation helpers
@@ -170,17 +255,5 @@ namespace BunBot.App.Views.UserControls
         }
 
         #endregion
-    }
-
-    // ──────────────────────────────────────────────
-    //  ViewModel class for a single chat list item
-    //  Place this in your ViewModels folder if preferred
-    // ──────────────────────────────────────────────
-    public class ChatListItemViewModel
-    {
-        public string Name { get; set; } = string.Empty;
-        public bool IsSelected { get; set; }
-        public ICommand? RenameCommand { get; set; }
-        public ICommand? DeleteCommand { get; set; }
     }
 }

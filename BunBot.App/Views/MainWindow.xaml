@@ -4,45 +4,102 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:BunBot.App.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:BunBot.App.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:uc="clr-namespace:BunBot.App.Views.UserControls"
-    Title="MainWindow"
+    Title="BunBot"
     Width="1515"
     Height="881"
+    MinWidth="392"
+    MinHeight="640"
     Background="{DynamicResource SurfaceBrush}"
+    PreviewKeyDown="Window_PreviewKeyDown"
     mc:Ignorable="d">
 
     <materialDesign:DialogHost
         DialogBackground="Transparent"
         DialogTheme="Inherit"
         Identifier="RootDialog">
-        <Grid>
+        <Grid x:Name="RootGrid">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="SidebarColumn" Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <uc:Sidebar x:Name="SideBar" Grid.Column="0" SettingsCommand="{Binding OpenSettingsCommand}" />
-
+            <!--  Main Chat Area  -->
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <uc:TopBar Grid.Row="0" />
+                <uc:TopBar
+                    x:Name="TopBarControl"
+                    Grid.Row="0"
+                    Models="{Binding ModelSelector.InstalledModels}"
+                    SelectModelCommand="{Binding ModelSelector.SelectModelCommand}"
+                    ToggleTemporaryCommand="{Binding Chat.ToggleTemporaryCommand}" />
 
+                <!--  Chat views (switched by MainWindow state)  -->
+                <Grid Grid.Row="1" DataContext="{Binding Chat}">
+                    <local:NewChatView x:Name="NewChatViewControl" Visibility="Visible" />
+                    <local:ChatView x:Name="ChatViewControl" Visibility="Collapsed" />
+                    <local:TemporaryChatView x:Name="TemporaryChatViewControl" Visibility="Collapsed" />
+                </Grid>
+
+                <!--  Notification toast banner  -->
+                <Border
+                    x:Name="ToastBanner"
+                    Grid.Row="1"
+                    Margin="24,12"
+                    Padding="16,10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource InverseSurfaceBrush}"
+                    CornerRadius="12"
+                    Effect="{StaticResource Elevation2}"
+                    Visibility="Collapsed">
+                    <TextBlock
+                        x:Name="ToastText"
+                        Foreground="{DynamicResource InverseOnSurfaceBrush}"
+                        Style="{StaticResource BodyMedium}"
+                        TextWrapping="Wrap" />
+                </Border>
             </Grid>
 
-            <!--  Modal scrim (shown when SettingsWindow or drawer is open)  -->
+            <!--  Modal scrim (SettingsWindow, SearchPopup, or Small-screen drawer)  -->
             <Border
                 x:Name="ScrimOverlay"
                 Grid.Column="0"
                 Grid.ColumnSpan="2"
+                Panel.ZIndex="10"
                 Background="#000000"
                 IsHitTestVisible="True"
+                MouseLeftButtonUp="ScrimOverlay_Click"
                 Opacity="0"
+                Visibility="Collapsed" />
+
+            <!--  Sidebar (docked in Column 0 on Large, overlay drawer in ColumnSpan 2 on Small)  -->
+            <uc:Sidebar
+                x:Name="SideBar"
+                Grid.Column="0"
+                Panel.ZIndex="20"
+                HorizontalAlignment="Left"
+                Chats="{Binding Sidebar.Chats}"
+                NewChatCommand="{Binding Sidebar.NewChatCommand}"
+                RenameChatCommand="{Binding Sidebar.RenameChatCommand}"
+                SelectChatCommand="{Binding Sidebar.SelectChatCommand}"
+                SelectedChat="{Binding Sidebar.SelectedChat, Mode=TwoWay}"
+                SettingsCommand="{Binding OpenSettingsCommand}" />
+
+            <!--  Search Popup Overlay  -->
+            <uc:SearchPopup
+                x:Name="SearchPopupControl"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Panel.ZIndex="30"
+                DataContext="{Binding Sidebar}"
                 Visibility="Collapsed" />
 
         </Grid>

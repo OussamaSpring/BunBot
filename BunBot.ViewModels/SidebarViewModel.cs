@@ -60,7 +60,11 @@ public class SidebarViewModel : BaseViewModel
         _chatService = chatService;
 
         ToggleSidebarCommand = new RelayCommand(() => IsExpanded = !IsExpanded);
-        NewChatCommand = new RelayCommand(() => NewChatRequested?.Invoke());
+        NewChatCommand = new RelayCommand(() =>
+        {
+            SelectedChat = null;
+            NewChatRequested?.Invoke();
+        });
 
         SelectChatCommand = new RelayCommand(p =>
         {

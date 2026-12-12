@@ -11,6 +11,16 @@ namespace BunBot.App.Views.UserControls
         //  Dependency Properties
         // ──────────────────────────────────────────────
 
+        public static readonly DependencyProperty ChatIdProperty =
+            DependencyProperty.Register(nameof(ChatId), typeof(string),
+                typeof(ChatListItem), new PropertyMetadata(string.Empty));
+
+        public string ChatId
+        {
+            get => (string)GetValue(ChatIdProperty);
+            set => SetValue(ChatIdProperty, value);
+        }
+
         public static readonly DependencyProperty ChatNameProperty =
             DependencyProperty.Register(nameof(ChatName), typeof(string),
                 typeof(ChatListItem), new PropertyMetadata(string.Empty));
@@ -19,6 +29,26 @@ namespace BunBot.App.Views.UserControls
         {
             get => (string)GetValue(ChatNameProperty);
             set => SetValue(ChatNameProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectCommandProperty =
+            DependencyProperty.Register(nameof(SelectCommand), typeof(ICommand),
+                typeof(ChatListItem), new PropertyMetadata(null));
+
+        public ICommand? SelectCommand
+        {
+            get => (ICommand?)GetValue(SelectCommandProperty);
+            set => SetValue(SelectCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty CommandParameterProperty =
+            DependencyProperty.Register(nameof(CommandParameter), typeof(object),
+                typeof(ChatListItem), new PropertyMetadata(null));
+
+        public object? CommandParameter
+        {
+            get => GetValue(CommandParameterProperty);
+            set => SetValue(CommandParameterProperty, value);
         }
 
         public static readonly DependencyProperty IsSelectedProperty =
@@ -84,18 +114,29 @@ namespace BunBot.App.Views.UserControls
             item.HoverBackground.Opacity = (bool)e.NewValue ? 1 : 0;
         }
 
+        private void Item_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (RenameBox.Visibility == Visibility.Visible)
+                return;
+
+            var param = CommandParameter ?? this;
+            if (SelectCommand?.CanExecute(param) == true)
+                SelectCommand.Execute(param);
+        }
+
         // ──────────────────────────────────────────────
         //  3-dots menu
         // ──────────────────────────────────────────────
         private void MoreButton_Click(object sender, RoutedEventArgs e)
         {
+            e.Handled = true;
             ContextPopup.IsOpen = true;
         }
 
         private void ContextOption_MouseEnter(object sender, MouseEventArgs e)
         {
             if (sender is Border b)
-                b.Background = new SolidColorBrush(Color.FromArgb(0x0A, 0, 0, 0));
+                b.Background = (Brush)FindResource("SurfaceContainerHighBrush");
         }
 
         private void ContextOption_MouseLeave(object sender, MouseEventArgs e)
@@ -126,12 +167,13 @@ namespace BunBot.App.Views.UserControls
         {
             string newName = RenameBox.Text.Trim();
 
-            if (!string.IsNullOrEmpty(newName))
+            if (!string.IsNullOrEmpty(newName) && newName != ChatName)
             {
                 ChatName = newName;
 
-                if (RenameCommand?.CanExecute(newName) == true)
-                    RenameCommand.Execute(newName);
+                object param = string.IsNullOrEmpty(ChatId) ? newName : (ChatId, newName);
+                if (RenameCommand?.CanExecute(param) == true)
+                    RenameCommand.Execute(param);
             }
 
             EndRename();
@@ -165,10 +207,12 @@ namespace BunBot.App.Views.UserControls
         // ──────────────────────────────────────────────
         private void DeleteOption_Click(object sender, MouseButtonEventArgs e)
         {
+            e.Handled = true;
             ContextPopup.IsOpen = false;
 
-            if (DeleteCommand?.CanExecute(null) == true)
-                DeleteCommand.Execute(null);
+            object? param = string.IsNullOrEmpty(ChatId) ? CommandParameter : ChatId;
+            if (DeleteCommand?.CanExecute(param) == true)
+                DeleteCommand.Execute(param);
         }
     }
 }

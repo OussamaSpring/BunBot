@@ -400,7 +400,12 @@ public class ChatViewModel : BaseViewModel
             _streamingMessage = null;
 
             if (CurrentChat != null && Messages.Count == 2)
+            {
+                var firstUser = Messages.FirstOrDefault(m => m.IsUser)?.Content ?? string.Empty;
+                var autoTitle = firstUser.Length > 40 ? firstUser[..40] + "..." : firstUser;
+                CurrentChat.Title = autoTitle;
                 ChatTitleUpdated?.Invoke(CurrentChat.Id, CurrentChat.Title);
+            }
         });
     }
 

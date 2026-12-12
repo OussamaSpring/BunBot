@@ -65,7 +65,7 @@
                     Height="32"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Source="/Assets/Images/logo.png"
+                    Source="pack://application:,,,/Assets/Images/Icon.png"
                     Visibility="Collapsed" />
 
                 <!--  Hamburger toggle  -->
@@ -75,7 +75,8 @@
                     VerticalAlignment="Center"
                     Click="HamburgerButton_Click"
                     PackIconKind="Menu"
-                    Style="{DynamicResource StandardRoundIconButton}" />
+                    Style="{DynamicResource StandardRoundIconButton}"
+                    ToolTip="Toggle sidebar" />
             </Grid>
 
             <!--  ── Row 2: New Chat button ──  -->
@@ -98,6 +99,7 @@
                 Command="{Binding NewChatCommand, ElementName=Root}"
                 PackIconKind="Plus"
                 Style="{DynamicResource FilledRoundIconButton}"
+                ToolTip="New chat"
                 Visibility="Collapsed" />
 
             <!--  ── Row 4: Search button ──  -->
@@ -120,6 +122,7 @@
                 Command="{Binding SearchCommand, ElementName=Root}"
                 PackIconKind="Magnify"
                 Style="{DynamicResource StandardRoundIconButton}"
+                ToolTip="Search chats"
                 Visibility="Collapsed" />
 
             <!--  ── Row 6: Your chats label (hidden when collapsed) ──  -->
@@ -140,10 +143,12 @@
                         <DataTemplate>
                             <uc:ChatListItem
                                 Margin="0,2"
-                                ChatName="{Binding Name}"
-                                DeleteCommand="{Binding DeleteCommand}"
-                                IsSelected="{Binding IsSelected}"
-                                RenameCommand="{Binding RenameCommand}" />
+                                ChatId="{Binding Id}"
+                                ChatName="{Binding Title, Mode=TwoWay}"
+                                CommandParameter="{Binding}"
+                                DeleteCommand="{Binding DeleteChatCommand, ElementName=Root}"
+                                RenameCommand="{Binding RenameChatCommand, ElementName=Root}"
+                                SelectCommand="{Binding SelectChatCommand, ElementName=Root}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -169,6 +174,7 @@
                 Command="{Binding SettingsCommand, ElementName=Root}"
                 PackIconKind="CogOutline"
                 Style="{DynamicResource StandardRoundIconButton}"
+                ToolTip="Settings"
                 Visibility="Collapsed" />
         </Grid>
     </Border>

@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using BunBot.Models;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -6,59 +7,53 @@ using System.Windows.Media;
 
 namespace BunBot.App.Views.UserControls
 {
-    /// <summary>
-    /// Interaction logic for ModelSelectorDropdown.xaml
-    /// </summary>
-    public class ModelItem
-    {
-        public string Name { get; set; } = string.Empty;
-        public string Size { get; set; } = string.Empty;
-    }
-
     public partial class ModelSelectorDropdown : UserControl
     {
         // ──────────────────────────────────────────────
         //  Dependency Properties
         // ──────────────────────────────────────────────
 
-        /// <summary>
-        /// The list of available models shown in the dropdown.
-        /// </summary>
         public static readonly DependencyProperty ModelsProperty =
             DependencyProperty.Register(
                 nameof(Models),
-                typeof(ObservableCollection<ModelItem>),
+                typeof(ObservableCollection<ModelMetadata>),
                 typeof(ModelSelectorDropdown),
                 new PropertyMetadata(null, OnModelsChanged));
 
-        public ObservableCollection<ModelItem> Models
+        public ObservableCollection<ModelMetadata> Models
         {
-            get => (ObservableCollection<ModelItem>)GetValue(ModelsProperty);
+            get => (ObservableCollection<ModelMetadata>)GetValue(ModelsProperty);
             set => SetValue(ModelsProperty, value);
         }
 
-        /// <summary>
-        /// The currently selected model.
-        /// </summary>
         public static readonly DependencyProperty SelectedModelProperty =
             DependencyProperty.Register(
                 nameof(SelectedModel),
-                typeof(ModelItem),
+                typeof(ModelMetadata),
                 typeof(ModelSelectorDropdown),
                 new FrameworkPropertyMetadata(null,
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                     OnSelectedModelChanged));
 
-        public ModelItem? SelectedModel
+        public ModelMetadata? SelectedModel
         {
-            get => (ModelItem?)GetValue(SelectedModelProperty);
+            get => (ModelMetadata?)GetValue(SelectedModelProperty);
             set => SetValue(SelectedModelProperty, value);
         }
 
-        /// <summary>
-        /// When true: chevron hidden, click disabled.
-        /// Set this once the first message is sent.
-        /// </summary>
+        public static readonly DependencyProperty SelectModelCommandProperty =
+            DependencyProperty.Register(
+                nameof(SelectModelCommand),
+                typeof(ICommand),
+                typeof(ModelSelectorDropdown),
+                new PropertyMetadata(null));
+
+        public ICommand? SelectModelCommand
+        {
+            get => (ICommand?)GetValue(SelectModelCommandProperty);
+            set => SetValue(SelectModelCommandProperty, value);
+        }
+
         public static readonly DependencyProperty IsLockedProperty =
             DependencyProperty.Register(
                 nameof(IsLocked),
@@ -72,32 +67,24 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(IsLockedProperty, value);
         }
 
-        // ──────────────────────────────────────────────
-        //  Constructor
-        // ──────────────────────────────────────────────
         public ModelSelectorDropdown()
         {
             InitializeComponent();
         }
 
-        // ──────────────────────────────────────────────
-        //  Property callbacks
-        // ──────────────────────────────────────────────
         private static void OnModelsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (ModelSelectorDropdown)d;
-            control.ModelList.ItemsSource = e.NewValue as ObservableCollection<ModelItem>;
+            control.ModelList.ItemsSource = e.NewValue as ObservableCollection<ModelMetadata>;
         }
 
         private static void OnSelectedModelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (ModelSelectorDropdown)d;
-            var model = e.NewValue as ModelItem;
+            var model = e.NewValue as ModelMetadata;
 
-            // Update trigger label
-            control.ModelNameText.Text = model?.Name ?? string.Empty;
+            control.ModelNameText.Text = model?.Name ?? "Select a model";
 
-            // Sync list selection without re-triggering SelectionChanged
             control.ModelList.SelectionChanged -= control.ModelList_SelectionChanged;
             control.ModelList.SelectedItem = model;
             control.ModelList.SelectionChanged += control.ModelList_SelectionChanged;
@@ -108,14 +95,10 @@ namespace BunBot.App.Views.UserControls
             var control = (ModelSelectorDropdown)d;
             bool locked = (bool)e.NewValue;
 
-            // Hide chevron and remove pointer cursor when locked
             control.ChevronIcon.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
             control.TriggerBorder.Cursor = locked ? Cursors.Arrow : Cursors.Hand;
         }
 
-        // ──────────────────────────────────────────────
-        //  Trigger interactions
-        // ──────────────────────────────────────────────
         private void Trigger_Click(object sender, MouseButtonEventArgs e)
         {
             if (IsLocked) return;
@@ -125,7 +108,7 @@ namespace BunBot.App.Views.UserControls
         private void Trigger_MouseEnter(object sender, MouseEventArgs e)
         {
             if (IsLocked) return;
-            TriggerBorder.Background = new SolidColorBrush(Color.FromArgb(0x0A, 0, 0, 0));
+            TriggerBorder.Background = (Brush)FindResource("SurfaceContainerHighBrush");
         }
 
         private void Trigger_MouseLeave(object sender, MouseEventArgs e)
@@ -133,14 +116,14 @@ namespace BunBot.App.Views.UserControls
             TriggerBorder.Background = Brushes.Transparent;
         }
 
-        // ──────────────────────────────────────────────
-        //  List selection
-        // ──────────────────────────────────────────────
         private void ModelList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (ModelList.SelectedItem is not ModelItem selected) return;
+            if (ModelList.SelectedItem is not ModelMetadata selected) return;
 
             SelectedModel = selected;
+            if (SelectModelCommand?.CanExecute(selected) == true)
+                SelectModelCommand.Execute(selected);
+
             ModelPopup.IsOpen = false;
         }
     }

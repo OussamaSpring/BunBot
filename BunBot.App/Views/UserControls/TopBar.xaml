@@ -14,38 +14,54 @@
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
+            <!-- Small-screen hamburger button -->
+            <controls:RippleButton
+                x:Name="HamburgerButton"
+                Grid.Column="0"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center"
+                Click="HamburgerButton_Click"
+                PackIconKind="Menu"
+                Style="{DynamicResource StandardRoundIconButton}"
+                ToolTip="Open menu"
+                Visibility="{Binding ShowHamburger, ElementName=Root, Converter={StaticResource BoolToVisibility}}"/>
+
             <!-- Left: Model Selector -->
             <uc:ModelSelectorDropdown
-                Grid.Column="0"
+                Grid.Column="1"
                 VerticalAlignment="Center"
                 Models="{Binding Models, ElementName=Root}"
+                SelectModelCommand="{Binding SelectModelCommand, ElementName=Root}"
                 SelectedModel="{Binding SelectedModel, ElementName=Root}"
                 IsLocked="{Binding IsModelLocked, ElementName=Root}"/>
 
             <!-- Right: context icon buttons (one visible at a time) -->
-            <Grid Grid.Column="2" VerticalAlignment="Center">
+            <Grid Grid.Column="3" VerticalAlignment="Center">
 
                 <!-- NewChat mode: activate temporary chat -->
                 <controls:RippleButton
                     Style="{DynamicResource StandardRoundIconButton}"
                     PackIconKind="ChatOutline" 
                     x:Name="TemporaryButton"
-                    Visibility="Collapsed"
-                    Command="{Binding IconCommand, ElementName=Root}"/>
+                    ToolTip="Temporary chat"
+                    Visibility="Visible"
+                    Command="{Binding ToggleTemporaryCommand, ElementName=Root}"/>
 
                 <!-- TemporaryActive mode: exit temporary chat -->
                 <controls:RippleButton
                     Style="{DynamicResource StandardRoundIconButton}"
                     PackIconKind="ChatOutline" 
-                    Foreground="{DynamicResource PrimaryGradientBrush}"
-                    Background="{DynamicResource OutlineVariantBrush}"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Background="{DynamicResource PrimaryFixedBrush}"
                     x:Name="ExitTemporaryButton"
+                    ToolTip="Exit temporary chat"
                     Visibility="Collapsed"
-                    Command="{Binding IconCommand, ElementName=Root}"/>
+                    Command="{Binding ToggleTemporaryCommand, ElementName=Root}"/>
 
                 <!-- ExistingChat mode: delete chat -->
                 <controls:RippleButton
@@ -53,8 +69,9 @@
                     PackIconKind="DeleteOutline"     
                     Foreground="{DynamicResource ErrorBrush}"
                     x:Name="DeleteButton"
+                    ToolTip="Delete chat"
                     Visibility="Collapsed"
-                    Command="{Binding IconCommand, ElementName=Root}"/>
+                    Command="{Binding DeleteChatCommand, ElementName=Root}"/>
 
             </Grid>
 

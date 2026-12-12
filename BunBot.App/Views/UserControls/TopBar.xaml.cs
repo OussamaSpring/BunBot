@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using BunBot.Models;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -14,6 +15,8 @@ namespace BunBot.App.Views.UserControls
 
     public partial class TopBar : UserControl
     {
+        public event Action? HamburgerClicked;
+
         // ──────────────────────────────────────────────
         //  Dependency Properties
         // ──────────────────────────────────────────────
@@ -31,44 +34,83 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(ModeProperty, value);
         }
 
-        public static readonly DependencyProperty IconCommandProperty =
+        public static readonly DependencyProperty ShowHamburgerProperty =
             DependencyProperty.Register(
-                nameof(IconCommand),
+                nameof(ShowHamburger),
+                typeof(bool),
+                typeof(TopBar),
+                new PropertyMetadata(false));
+
+        public bool ShowHamburger
+        {
+            get => (bool)GetValue(ShowHamburgerProperty);
+            set => SetValue(ShowHamburgerProperty, value);
+        }
+
+        public static readonly DependencyProperty ToggleTemporaryCommandProperty =
+            DependencyProperty.Register(
+                nameof(ToggleTemporaryCommand),
                 typeof(ICommand),
                 typeof(TopBar),
                 new PropertyMetadata(null));
 
-        public ICommand? IconCommand
+        public ICommand? ToggleTemporaryCommand
         {
-            get => (ICommand?)GetValue(IconCommandProperty);
-            set => SetValue(IconCommandProperty, value);
+            get => (ICommand?)GetValue(ToggleTemporaryCommandProperty);
+            set => SetValue(ToggleTemporaryCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty DeleteChatCommandProperty =
+            DependencyProperty.Register(
+                nameof(DeleteChatCommand),
+                typeof(ICommand),
+                typeof(TopBar),
+                new PropertyMetadata(null));
+
+        public ICommand? DeleteChatCommand
+        {
+            get => (ICommand?)GetValue(DeleteChatCommandProperty);
+            set => SetValue(DeleteChatCommandProperty, value);
         }
 
         public static readonly DependencyProperty ModelsProperty =
             DependencyProperty.Register(
                 nameof(Models),
-                typeof(ObservableCollection<ModelItem>),
+                typeof(ObservableCollection<ModelMetadata>),
                 typeof(TopBar),
                 new PropertyMetadata(null));
 
-        public ObservableCollection<ModelItem> Models
+        public ObservableCollection<ModelMetadata> Models
         {
-            get => (ObservableCollection<ModelItem>)GetValue(ModelsProperty);
+            get => (ObservableCollection<ModelMetadata>)GetValue(ModelsProperty);
             set => SetValue(ModelsProperty, value);
         }
 
         public static readonly DependencyProperty SelectedModelProperty =
             DependencyProperty.Register(
                 nameof(SelectedModel),
-                typeof(ModelItem),
+                typeof(ModelMetadata),
                 typeof(TopBar),
                 new FrameworkPropertyMetadata(null,
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        public ModelItem? SelectedModel
+        public ModelMetadata? SelectedModel
         {
-            get => (ModelItem?)GetValue(SelectedModelProperty);
+            get => (ModelMetadata?)GetValue(SelectedModelProperty);
             set => SetValue(SelectedModelProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectModelCommandProperty =
+            DependencyProperty.Register(
+                nameof(SelectModelCommand),
+                typeof(ICommand),
+                typeof(TopBar),
+                new PropertyMetadata(null));
+
+        public ICommand? SelectModelCommand
+        {
+            get => (ICommand?)GetValue(SelectModelCommandProperty);
+            set => SetValue(SelectModelCommandProperty, value);
         }
 
         public static readonly DependencyProperty IsModelLockedProperty =
@@ -84,17 +126,14 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(IsModelLockedProperty, value);
         }
 
-        // ──────────────────────────────────────────────
-        //  Constructor
-        // ──────────────────────────────────────────────
         public TopBar()
         {
             InitializeComponent();
         }
 
-        // ──────────────────────────────────────────────
-        //  Mode changed — show the right button
-        // ──────────────────────────────────────────────
+        private void HamburgerButton_Click(object sender, RoutedEventArgs e)
+            => HamburgerClicked?.Invoke();
+
         private static void OnModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var bar = (TopBar)d;

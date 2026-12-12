@@ -4,8 +4,10 @@
              xmlns:controls="clr-namespace:BunBot.App.Controls"
              x:Name="Root"
              Height="52"
+             Cursor="Hand"
              MouseEnter="Item_MouseEnter"
-             MouseLeave="Item_MouseLeave">
+             MouseLeave="Item_MouseLeave"
+             MouseLeftButtonUp="Item_MouseLeftButtonUp">
 
     <Grid>
 
