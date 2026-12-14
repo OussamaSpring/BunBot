@@ -364,3 +364,8 @@ FodyWeavers.xsd
 
 # Local project documentation (kept out of GitHub)
 docs/
+
+# Published binaries & installer outputs
+publish/
+installer/Output/
+!BunBot.App/Properties/PublishProfiles/Win64Release.pubxml

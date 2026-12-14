@@ -7,7 +7,7 @@
          Source: font.family from typography_tokens.json
          Add "Be Vietnam Pro" via Assets/Fonts
     ====================================================== -->
-    <FontFamily x:Key="FontPrimary">pack://application:,,,/BunBot.App;component/Assets/Fonts/BeVietnamPro-Regular.ttf#Be Vietnam Pro</FontFamily>
+    <FontFamily x:Key="FontPrimary">pack://application:,,,/BunBot;component/Assets/Fonts/BeVietnamPro-Regular.ttf#Be Vietnam Pro</FontFamily>
 
     <!-- =====================================================
          FONT SIZES
