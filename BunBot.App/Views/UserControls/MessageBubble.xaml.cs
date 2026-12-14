@@ -14,7 +14,7 @@ namespace BunBot.App.Views.UserControls;
 public partial class MessageBubble : UserControl
 {
     private static readonly Regex FencedCodeRegex = new(
-        @"(?ms)^[ \t]*```([a-zA-Z0-9_+-]*)[ \t]*\r?\n?(.*?)(?:^[ \t]*```[ \t]*$|\z)",
+        @"(?ms)^[ \t]*```[ \t]*([a-zA-Z0-9_+-]*)[ \t]*\r?\n?(.*?)(?:^[ \t]*```[ \t]*$|\z)",
         RegexOptions.Compiled);
 
     private static readonly Regex BlockMathRegex = new(
@@ -22,7 +22,7 @@ public partial class MessageBubble : UserControl
         RegexOptions.Compiled);
 
     private static readonly Regex InlineMathRegex = new(
-        @"(?<!\$)\$(?!\$)([^$\r\n]+?)\$(?!\$)|\\\((.+?)\\\)",
+        @"(?<!\$)\$(?!\$|\s)([^$\r\n]*?\S)\$(?!\$)|(?<!\$)\$(?!\$|\s)(\S)\$(?!\$)|\\\((.+?)\\\)",
         RegexOptions.Compiled);
 
     private static readonly FontFamily CodeFontFamily = new("Cascadia Mono, Consolas, Courier New");
@@ -30,6 +30,8 @@ public partial class MessageBubble : UserControl
 
     private readonly DispatcherTimer _renderThrottleTimer;
     private bool _pendingRender;
+    private string? _lastRenderedText;
+    private bool _lastRenderedStreaming;
 
     #region Dependency Properties
 
@@ -91,7 +93,7 @@ public partial class MessageBubble : UserControl
 
         _renderThrottleTimer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(75)
+            Interval = TimeSpan.FromMilliseconds(110)
         };
         _renderThrottleTimer.Tick += (_, _) =>
         {
@@ -162,6 +164,15 @@ public partial class MessageBubble : UserControl
             return;
 
         var text = MessageText ?? string.Empty;
+        if (string.Equals(text, _lastRenderedText, StringComparison.Ordinal) &&
+            IsStreaming == _lastRenderedStreaming)
+        {
+            return;
+        }
+
+        _lastRenderedText = text;
+        _lastRenderedStreaming = IsStreaming;
+
         if (string.IsNullOrWhiteSpace(text))
         {
             ContentHost.Children.Clear();
@@ -172,28 +183,45 @@ public partial class MessageBubble : UserControl
         ThinkingText.Visibility = Visibility.Collapsed;
         ContentHost.Children.Clear();
 
-        // Split fenced code blocks first so code is rendered in ChatGPT-style cards
-        var codeMatches = FencedCodeRegex.Matches(text);
-        int cursor = 0;
-
-        foreach (Match codeMatch in codeMatches)
+        try
         {
-            if (codeMatch.Index > cursor)
-                RenderTextWithMath(text[cursor..codeMatch.Index]);
+            // Split fenced code blocks first so code is rendered in ChatGPT-style cards
+            var codeMatches = FencedCodeRegex.Matches(text);
+            int cursor = 0;
 
-            var lang = codeMatch.Groups[1].Value.Trim();
-            var body = codeMatch.Groups[2].Value.Trim('\r', '\n');
+            foreach (Match codeMatch in codeMatches)
+            {
+                if (codeMatch.Index > cursor)
+                    RenderTextWithMath(text[cursor..codeMatch.Index]);
 
-            if (IsLatexBlock(lang, body))
-                AddBlockMathSegment(body);
-            else
-                AddCodeBlockSegment(lang, body);
+                var lang = codeMatch.Groups[1].Value.Trim();
+                var body = codeMatch.Groups[2].Value.Trim('\r', '\n');
 
-            cursor = codeMatch.Index + codeMatch.Length;
+                if (IsLatexBlock(lang, body))
+                    AddBlockMathSegment(body);
+                else
+                    AddCodeBlockSegment(lang, body);
+
+                cursor = codeMatch.Index + codeMatch.Length;
+            }
+
+            if (cursor < text.Length)
+                RenderTextWithMath(text[cursor..]);
         }
-
-        if (cursor < text.Length)
-            RenderTextWithMath(text[cursor..]);
+        catch
+        {
+            // Safe plain-text fallback so malformed Markdown/LaTeX never breaks rendering
+            ContentHost.Children.Clear();
+            var fallback = new TextBlock
+            {
+                Text = text,
+                FontFamily = (FontFamily)FindResource("FontPrimary"),
+                FontSize = (double)FindResource("FontSize16"),
+                TextWrapping = TextWrapping.Wrap
+            };
+            fallback.SetResourceReference(TextBlock.ForegroundProperty, "OnSurfaceBrush");
+            ContentHost.Children.Add(fallback);
+        }
     }
 
     private void RenderTextWithMath(string slice)
@@ -367,7 +395,9 @@ public partial class MessageBubble : UserControl
         var inlineEquations = new Dictionary<string, string>();
         var sanitized = InlineMathRegex.Replace(markdownText, m =>
         {
-            var tex = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
+            var tex = m.Groups[1].Success ? m.Groups[1].Value
+                : m.Groups[2].Success ? m.Groups[2].Value
+                : m.Groups[3].Value;
             var token = $"BUNBOTMATH{inlineEquations.Count}END";
             inlineEquations[token] = tex.Trim();
             return token;
@@ -462,6 +492,7 @@ public partial class MessageBubble : UserControl
     private static IReadOnlyList<string> NormalizeLatexLines(string latex)
     {
         var trimmed = Regex.Replace(latex, @"\\(?:begin|end)\{(?:aligned|align\*?|equation\*?|gather\*?)\}", string.Empty);
+        trimmed = trimmed.Replace(@"\displaystyle", string.Empty).Replace(@"\limits", string.Empty);
         var parts = Regex.Split(trimmed, @"\\\\")
             .Select(p => p.Replace("&=", "=").Replace("=&", "=").Replace("&", " ").Trim())
             .Where(p => !string.IsNullOrWhiteSpace(p))

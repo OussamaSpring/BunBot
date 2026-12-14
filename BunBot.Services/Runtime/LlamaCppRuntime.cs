@@ -12,7 +12,11 @@ namespace BunBot.Services;
 public class LlamaCppRuntime : IModelRuntime
 {
     private const string DefaultSystemPrompt =
-        "You are BunBot, a helpful, concise local AI assistant.";
+        "You are BunBot, a helpful, accurate local AI assistant.\n" +
+        "Format your responses in clean Markdown:\n" +
+        "- Use headings, bullet lists, and bold text for structure when helpful.\n" +
+        "- Always put code in fenced code blocks with the language name (for example ```python).\n" +
+        "- Write inline math using $...$ and display equations using $$...$$ on separate lines (never wrap math inside code blocks).";
 
     private LLamaWeights? _weights;
     private ModelParams? _modelParams;
