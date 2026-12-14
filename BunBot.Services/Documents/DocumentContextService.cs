@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace BunBot.Services.Documents;
 
@@ -31,8 +32,8 @@ public class DocumentContextService
         if (paths.Count == 0)
             return new DocumentContextResult(string.Empty, false, Array.Empty<string>());
 
-        // Reserve roughly half the context window (~2 chars/token) for attachments
-        int maxTotalChars = Math.Max(2000, modelContextSize * 2);
+        // Keep attachment prompt budget CPU-friendly (~1,000–1,500 tokens) to minimize prefill latency
+        int maxTotalChars = Math.Clamp(modelContextSize, 2000, 6000);
         var warnings = new List<string>();
         var sb = new StringBuilder();
         bool wasTruncated = false;
@@ -56,10 +57,20 @@ public class DocumentContextService
                 continue;
             }
 
+            int remaining = maxTotalChars - sb.Length;
+            if (remaining <= 200)
+            {
+                wasTruncated = true;
+                warnings.Add($"Skipped {fileName} because the model context budget was reached.");
+                break;
+            }
+
             string text;
             try
             {
-                text = (await extractor.ExtractTextAsync(path, ct)).Trim();
+                // Read slightly above remaining budget so we can still detect truncation accurately
+                var raw = await extractor.ExtractTextAsync(path, Math.Min(int.MaxValue, remaining + 512), ct);
+                text = NormalizeWhitespace(raw);
             }
             catch (OperationCanceledException)
             {
@@ -77,14 +88,6 @@ public class DocumentContextService
                 continue;
             }
 
-            int remaining = maxTotalChars - sb.Length;
-            if (remaining <= 200)
-            {
-                wasTruncated = true;
-                warnings.Add($"Skipped {fileName} because the model context budget was reached.");
-                break;
-            }
-
             if (text.Length > remaining)
             {
                 text = text[..remaining] + "\n...[truncated due to model context limit]";
@@ -99,5 +102,15 @@ public class DocumentContextService
         }
 
         return new DocumentContextResult(sb.ToString().Trim(), wasTruncated, warnings);
+    }
+
+    private static string NormalizeWhitespace(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
+        var collapsedSpaces = Regex.Replace(input, @"[ \t]{2,}", " ");
+        var collapsedLines = Regex.Replace(collapsedSpaces, @"(\r?\n){3,}", "\n\n");
+        return collapsedLines.Trim();
     }
 }

@@ -9,6 +9,9 @@ public class PdfTextExtractor : IDocumentExtractor
         => string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase);
 
     public Task<string> ExtractTextAsync(string filePath, CancellationToken ct = default)
+        => ExtractTextAsync(filePath, int.MaxValue, ct);
+
+    public Task<string> ExtractTextAsync(string filePath, int maxChars, CancellationToken ct = default)
     {
         return Task.Run(() =>
         {
@@ -23,6 +26,9 @@ public class PdfTextExtractor : IDocumentExtractor
                 var text = page.Text;
                 if (!string.IsNullOrWhiteSpace(text))
                     sb.AppendLine(text);
+
+                if (sb.Length >= maxChars)
+                    break;
             }
 
             return sb.ToString().Trim();

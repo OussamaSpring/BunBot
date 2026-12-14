@@ -10,6 +10,9 @@ public class DocxTextExtractor : IDocumentExtractor
         => string.Equals(extension, ".docx", StringComparison.OrdinalIgnoreCase);
 
     public Task<string> ExtractTextAsync(string filePath, CancellationToken ct = default)
+        => ExtractTextAsync(filePath, int.MaxValue, ct);
+
+    public Task<string> ExtractTextAsync(string filePath, int maxChars, CancellationToken ct = default)
     {
         return Task.Run(() =>
         {
@@ -41,8 +44,14 @@ public class DocxTextExtractor : IDocumentExtractor
                         var line = string.Join(" | ", cells);
                         if (!string.IsNullOrWhiteSpace(line))
                             sb.AppendLine(line);
+
+                        if (sb.Length >= maxChars)
+                            break;
                     }
                 }
+
+                if (sb.Length >= maxChars)
+                    break;
             }
 
             return sb.ToString().Trim();
