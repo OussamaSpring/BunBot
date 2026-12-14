@@ -113,6 +113,19 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(SelectModelCommandProperty, value);
         }
 
+        public static readonly DependencyProperty AddModelCommandProperty =
+            DependencyProperty.Register(
+                nameof(AddModelCommand),
+                typeof(ICommand),
+                typeof(TopBar),
+                new PropertyMetadata(null));
+
+        public ICommand? AddModelCommand
+        {
+            get => (ICommand?)GetValue(AddModelCommandProperty);
+            set => SetValue(AddModelCommandProperty, value);
+        }
+
         public static readonly DependencyProperty IsModelLockedProperty =
             DependencyProperty.Register(
                 nameof(IsModelLocked),

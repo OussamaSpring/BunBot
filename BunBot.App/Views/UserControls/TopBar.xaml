@@ -37,6 +37,7 @@
                 VerticalAlignment="Center"
                 Models="{Binding Models, ElementName=Root}"
                 SelectModelCommand="{Binding SelectModelCommand, ElementName=Root}"
+                AddModelCommand="{Binding AddModelCommand, ElementName=Root}"
                 SelectedModel="{Binding SelectedModel, ElementName=Root}"
                 IsLocked="{Binding IsModelLocked, ElementName=Root}"/>
 

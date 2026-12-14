@@ -40,6 +40,7 @@
                     Grid.Row="0"
                     Models="{Binding ModelSelector.InstalledModels}"
                     SelectModelCommand="{Binding ModelSelector.SelectModelCommand}"
+                    AddModelCommand="{Binding OpenDownloadModelsCommand}"
                     ToggleTemporaryCommand="{Binding Chat.ToggleTemporaryCommand}" />
 
                 <!--  Chat views (switched by MainWindow state)  -->

@@ -1,5 +1,6 @@
 ﻿using BunBot.Models;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -55,6 +56,19 @@ namespace BunBot.App.Views.UserControls
             set => SetValue(SelectModelCommandProperty, value);
         }
 
+        public static readonly DependencyProperty AddModelCommandProperty =
+            DependencyProperty.Register(
+                nameof(AddModelCommand),
+                typeof(ICommand),
+                typeof(ModelSelectorDropdown),
+                new PropertyMetadata(null));
+
+        public ICommand? AddModelCommand
+        {
+            get => (ICommand?)GetValue(AddModelCommandProperty);
+            set => SetValue(AddModelCommandProperty, value);
+        }
+
         public static readonly DependencyProperty IsLockedProperty =
             DependencyProperty.Register(
                 nameof(IsLocked),
@@ -72,7 +86,11 @@ namespace BunBot.App.Views.UserControls
         {
             InitializeComponent();
             ModelPopup.CustomPopupPlacementCallback = PlacePopup;
-            ModelPopup.Opened += (_, _) => SyncListSelection(SelectedModel);
+            ModelPopup.Opened += (_, _) =>
+            {
+                UpdateEmptyState();
+                SyncListSelection(SelectedModel);
+            };
         }
 
         private static CustomPopupPlacement[] PlacePopup(Size popupSize, Size targetSize, Point offset)
@@ -88,8 +106,32 @@ namespace BunBot.App.Views.UserControls
         private static void OnModelsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (ModelSelectorDropdown)d;
+            if (e.OldValue is INotifyCollectionChanged oldCollection)
+                oldCollection.CollectionChanged -= control.OnModelsCollectionChanged;
+
+            if (e.NewValue is INotifyCollectionChanged newCollection)
+                newCollection.CollectionChanged += control.OnModelsCollectionChanged;
+
             control.ModelList.ItemsSource = e.NewValue as ObservableCollection<ModelMetadata>;
+            control.UpdateEmptyState();
             control.SyncListSelection(control.SelectedModel);
+        }
+
+        private void OnModelsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+            => UpdateEmptyState();
+
+        private void UpdateEmptyState()
+        {
+            bool isEmpty = Models == null || Models.Count == 0;
+            ModelList.Visibility = isEmpty ? Visibility.Collapsed : Visibility.Visible;
+            EmptyStatePanel.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void AddModelButton_Click(object sender, RoutedEventArgs e)
+        {
+            ModelPopup.IsOpen = false;
+            if (AddModelCommand?.CanExecute(null) == true)
+                AddModelCommand.Execute(null);
         }
 
         private static void OnSelectedModelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

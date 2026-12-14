@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:BunBot.App.Controls"
              xmlns:local="clr-namespace:BunBot.App.Views.UserControls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
@@ -150,15 +151,39 @@
                     Margin="10,4,10,12"
                     Effect="{StaticResource Elevation2}">
 
-                <ListBox x:Name="ModelList"
-                         MaxHeight="300"
-                         Background="Transparent"
-                         BorderThickness="0"
-                         Padding="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         ItemContainerStyle="{StaticResource ModelItemStyle}"
-                         SelectionChanged="ModelList_SelectionChanged"/>
+                <Grid>
+                    <ListBox x:Name="ModelList"
+                             MaxHeight="300"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             ItemContainerStyle="{StaticResource ModelItemStyle}"
+                             SelectionChanged="ModelList_SelectionChanged"/>
+
+                    <!-- Empty state when no models are installed -->
+                    <StackPanel x:Name="EmptyStatePanel"
+                                Margin="12,10"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Center">
+                        <TextBlock Text="No models available"
+                                   FontFamily="{StaticResource FontPrimary}"
+                                   FontSize="{StaticResource FontSize14}"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,10"/>
+                        <controls:RippleButton
+                            Style="{DynamicResource FilledSquareButton}"
+                            Height="36"
+                            Padding="16,0"
+                            Text="Add model"
+                            PackIconKind="Plus"
+                            HorizontalAlignment="Center"
+                            Click="AddModelButton_Click"/>
+                    </StackPanel>
+                </Grid>
 
             </Border>
         </Popup>

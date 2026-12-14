@@ -193,7 +193,7 @@ public class SettingsViewModel : BaseViewModel
 
     // ── Navigation ────────────────────────────────────────────
 
-    private async Task NavigateModelsSubPageAsync(ModelsSubPage page)
+    public async Task NavigateModelsSubPageAsync(ModelsSubPage page)
     {
         ModelsSubPage = page;
 

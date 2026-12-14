@@ -27,6 +27,7 @@ public class MainViewModel : BaseViewModel
 
     // -- Commands --------------------------------------
     public ICommand OpenSettingsCommand { get; }
+    public ICommand OpenDownloadModelsCommand { get; }
 
     public MainViewModel(
         ChatService chatService,
@@ -77,6 +78,18 @@ public class MainViewModel : BaseViewModel
         {
             IsSettingsOpened = true;
             await Settings.LoadAsync();
+            SettingsWindowRequested?.Invoke();
+        },
+        _ => !IsSettingsOpened
+        );
+
+        OpenDownloadModelsCommand = new AsyncRelayCommand(
+        async _ =>
+        {
+            IsSettingsOpened = true;
+            await Settings.LoadAsync();
+            Settings.ActiveTab = SettingsTab.Models;
+            await Settings.NavigateModelsSubPageAsync(ModelsSubPage.Download);
             SettingsWindowRequested?.Invoke();
         },
         _ => !IsSettingsOpened
