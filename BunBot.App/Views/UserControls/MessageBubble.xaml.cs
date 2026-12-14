@@ -354,6 +354,7 @@ public partial class MessageBubble : UserControl
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
         codeBox.SetResourceReference(TextBox.ForegroundProperty, "OnSurfaceBrush");
+        codeBox.PreviewMouseWheel += ForwardMouseWheelToParent;
         layout.Children.Add(codeBox);
 
         outer.Child = layout;
@@ -398,6 +399,7 @@ public partial class MessageBubble : UserControl
             Margin = new Thickness(0),
             Background = Brushes.Transparent
         };
+        viewer.PreviewMouseWheel += ForwardMouseWheelToParent;
 
         ContentHost.Children.Add(viewer);
     }
@@ -451,6 +453,7 @@ public partial class MessageBubble : UserControl
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Content = linesStack
         };
+        scroll.PreviewMouseWheel += ForwardMouseWheelToParent;
 
         card.Child = scroll;
         ContentHost.Children.Add(card);
@@ -627,6 +630,19 @@ public partial class MessageBubble : UserControl
                 foreach (var nr in GetSpanRuns(nested))
                     yield return nr;
         }
+    }
+
+    private void ForwardMouseWheelToParent(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Handled) return;
+        e.Handled = true;
+        var wheelEvent = new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = MouseWheelEvent,
+            Source = sender
+        };
+        if (VisualTreeHelper.GetParent(this) is UIElement parent)
+            parent.RaiseEvent(wheelEvent);
     }
 
     private void CopyButton_Click(object sender, RoutedEventArgs e)

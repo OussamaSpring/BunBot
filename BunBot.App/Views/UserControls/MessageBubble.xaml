@@ -25,6 +25,7 @@
                 FontSize="{StaticResource FontSize16}"
                 Foreground="#FFFFFF"
                 IsReadOnly="True"
+                PreviewMouseWheel="ForwardMouseWheelToParent"
                 Text="{Binding MessageText, ElementName=Root, Mode=OneWay}"
                 TextWrapping="Wrap" />
         </Border>
