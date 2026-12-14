@@ -70,10 +70,17 @@ public class SettingsViewModel : BaseViewModel
     public ObservableCollection<ModelCardViewModel> InstalledModelCards { get; } = new();
     public ObservableCollection<ModelCardViewModel> RemoteModelCards { get; } = new();
 
-    private readonly Dictionary<string, CancellationTokenSource> _activeDownloads = new();
-    private readonly Dictionary<string, (string Name, double Progress, string StatusText)> _activeDownloadStates = new();
+    private readonly Dictionary<string, (CancellationTokenSource Cts, bool KeepPartial)> _activeDownloads = new();
+    private readonly Dictionary<string, (string Name, double Progress, string StatusText, string CompactText)> _activeDownloadStates = new();
+    private readonly Dictionary<string, (ModelMetadata Model, double Progress, string StatusText)> _pausedDownloadStates = new();
 
     public bool HasActiveDownloads => _activeDownloads.Count > 0;
+
+    public double ActiveDownloadPercentage
+        => _activeDownloadStates.Count == 0 ? 0 : _activeDownloadStates.Values.First().Progress;
+
+    public string ActiveDownloadCompactText
+        => _activeDownloadStates.Count == 0 ? string.Empty : _activeDownloadStates.Values.First().CompactText;
 
     public string ActiveDownloadSummary
     {
@@ -267,14 +274,17 @@ public class SettingsViewModel : BaseViewModel
         if (await _modelRegistry.GetModelByIdAsync(model.Id) is { IsDownloaded: true })
             return;
 
+        _pausedDownloadStates.Remove(model.Id);
+
         var cts = new CancellationTokenSource();
-        _activeDownloads[model.Id] = cts;
-        _activeDownloadStates[model.Id] = (model.Name, 0, "Starting download...");
+        _activeDownloads[model.Id] = (cts, false);
+        _activeDownloadStates[model.Id] = (model.Name, 0, "Starting download...", "0%");
         NotifyDownloadStateChanged();
 
         var initialCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
         if (initialCard != null)
         {
+            initialCard.IsPaused = false;
             initialCard.IsDownloading = true;
             initialCard.DownloadProgress = 0;
             initialCard.DownloadStatusText = "Starting download...";
@@ -283,13 +293,17 @@ public class SettingsViewModel : BaseViewModel
         var progress = new Progress<ModelDownloadProgress>(p =>
         {
             var statusText = FormatDownloadStatus(p);
-            _activeDownloadStates[model.Id] = (model.Name, p.Percentage, statusText);
+            var compactText = FormatCompactDownloadStatus(p);
+            _activeDownloadStates[model.Id] = (model.Name, p.Percentage, statusText, compactText);
             OnPropertyChanged(nameof(ActiveDownloadSummary));
+            OnPropertyChanged(nameof(ActiveDownloadPercentage));
+            OnPropertyChanged(nameof(ActiveDownloadCompactText));
 
             var liveCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
             if (liveCard != null)
             {
                 liveCard.IsDownloading = true;
+                liveCard.IsPaused = false;
                 liveCard.DownloadProgress = p.Percentage;
                 liveCard.DownloadStatusText = statusText;
             }
@@ -297,9 +311,13 @@ public class SettingsViewModel : BaseViewModel
 
         try
         {
-            await _modelDownloader.DownloadModelAsync(model, model.DownloadUrl, progress, cts.Token);
-            if (await _modelRegistry.GetActiveModelAsync() == null)
-                await _modelRegistry.SetActiveModelAsync(model.Id);
+            await _modelDownloader.DownloadModelAsync(
+                model,
+                model.DownloadUrl,
+                progress,
+                cts.Token,
+                () => _activeDownloads.TryGetValue(model.Id, out var entry) && entry.KeepPartial);
+
             await LoadInstalledModelsAsync();
             var completedCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
             if (completedCard != null)
@@ -308,7 +326,22 @@ public class SettingsViewModel : BaseViewModel
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
-            // Partial file cleaned up by ModelDownloader
+            bool wasPaused = _activeDownloads.TryGetValue(model.Id, out var entry) && entry.KeepPartial;
+            if (wasPaused)
+            {
+                double pct = _activeDownloadStates.TryGetValue(model.Id, out var st) ? st.Progress : 0;
+                string pausedText = $"Paused • {pct:0}%";
+                _pausedDownloadStates[model.Id] = (model, pct, pausedText);
+
+                var liveCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+                if (liveCard != null)
+                {
+                    liveCard.IsDownloading = false;
+                    liveCard.IsPaused = true;
+                    liveCard.DownloadProgress = pct;
+                    liveCard.DownloadStatusText = pausedText;
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -318,31 +351,52 @@ public class SettingsViewModel : BaseViewModel
         }
         finally
         {
+            bool wasPaused = _activeDownloads.TryGetValue(model.Id, out var entry) && entry.KeepPartial;
             _activeDownloads.Remove(model.Id);
             _activeDownloadStates.Remove(model.Id);
             cts.Dispose();
             NotifyDownloadStateChanged();
 
-            var liveCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
-            if (liveCard != null)
+            if (!wasPaused)
             {
-                liveCard.IsDownloading = false;
-                liveCard.DownloadProgress = 0;
-                liveCard.DownloadStatusText = string.Empty;
+                var liveCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+                if (liveCard != null)
+                {
+                    liveCard.IsDownloading = false;
+                    liveCard.IsPaused = false;
+                    liveCard.DownloadProgress = 0;
+                    liveCard.DownloadStatusText = string.Empty;
+                }
             }
         }
     }
 
     public void CancelAllDownloads()
     {
-        foreach (var cts in _activeDownloads.Values.ToList())
-            cts.Cancel();
+        foreach (var entry in _activeDownloads.Values.ToList())
+            entry.Cts.Cancel();
     }
 
     private void NotifyDownloadStateChanged()
     {
         OnPropertyChanged(nameof(HasActiveDownloads));
         OnPropertyChanged(nameof(ActiveDownloadSummary));
+        OnPropertyChanged(nameof(ActiveDownloadPercentage));
+        OnPropertyChanged(nameof(ActiveDownloadCompactText));
+    }
+
+    private static string FormatCompactDownloadStatus(ModelDownloadProgress p)
+    {
+        if (p.EstimatedRemaining is { } eta && p.Percentage < 100)
+        {
+            string etaText = eta.TotalHours >= 1
+                ? $"~{(int)eta.TotalHours}h {eta.Minutes}m"
+                : eta.TotalMinutes >= 1
+                    ? $"~{eta.Minutes}m {eta.Seconds}s"
+                    : $"~{Math.Max(1, eta.Seconds)}s";
+            return $"{p.Percentage:0}% • {etaText} left";
+        }
+        return $"{p.Percentage:0}%";
     }
 
     private static string FormatDownloadStatus(ModelDownloadProgress p)
@@ -370,10 +424,36 @@ public class SettingsViewModel : BaseViewModel
         return $"{p.Percentage:0}% • {downloaded}{total} • {speedMb:0.0} MB/s{etaPart}";
     }
 
-    private void CancelDownload(string modelId)
+    private void PauseDownload(string modelId)
     {
-        if (_activeDownloads.TryGetValue(modelId, out var cts))
-            cts.Cancel();
+        if (_activeDownloads.TryGetValue(modelId, out var entry))
+        {
+            _activeDownloads[modelId] = (entry.Cts, true);
+            entry.Cts.Cancel();
+        }
+    }
+
+    private async Task CancelDownloadAsync(ModelMetadata model)
+    {
+        if (_activeDownloads.TryGetValue(model.Id, out var entry))
+        {
+            _activeDownloads[model.Id] = (entry.Cts, false);
+            entry.Cts.Cancel();
+            return;
+        }
+
+        if (_pausedDownloadStates.Remove(model.Id))
+        {
+            await _modelDownloader.DeletePartialFileAsync(model);
+            var liveCard = RemoteModelCards.FirstOrDefault(c => c.Model?.Id == model.Id);
+            if (liveCard != null)
+            {
+                liveCard.IsDownloading = false;
+                liveCard.IsPaused = false;
+                liveCard.DownloadProgress = 0;
+                liveCard.DownloadStatusText = string.Empty;
+            }
+        }
     }
 
     private ModelCardViewModel CreateCard(ModelMetadata model, bool isInstalled, bool isAlreadyDownloaded = false)
@@ -388,7 +468,9 @@ public class SettingsViewModel : BaseViewModel
             FileSize = model.SizeBytes > 0 ? model.FormattedSize : string.Empty,
             IsAlreadyDownloaded = isAlreadyDownloaded,
             DeleteCommand = isInstalled ? new RelayCommand(() => DeleteModelRequested?.Invoke(model)) : null,
-            CancelDownloadCommand = !isInstalled ? new RelayCommand(() => CancelDownload(model.Id)) : null
+            PauseDownloadCommand = !isInstalled ? new RelayCommand(() => PauseDownload(model.Id)) : null,
+            ResumeDownloadCommand = !isInstalled ? new AsyncRelayCommand(() => DownloadModelAsync(model)) : null,
+            CancelDownloadCommand = !isInstalled ? new AsyncRelayCommand(() => CancelDownloadAsync(model)) : null
         };
 
         if (!isInstalled)
@@ -401,8 +483,16 @@ public class SettingsViewModel : BaseViewModel
         if (!isInstalled && _activeDownloadStates.TryGetValue(model.Id, out var state))
         {
             card.IsDownloading = true;
+            card.IsPaused = false;
             card.DownloadProgress = state.Progress;
             card.DownloadStatusText = state.StatusText;
+        }
+        else if (!isInstalled && _pausedDownloadStates.TryGetValue(model.Id, out var paused))
+        {
+            card.IsDownloading = false;
+            card.IsPaused = true;
+            card.DownloadProgress = paused.Progress;
+            card.DownloadStatusText = paused.StatusText;
         }
 
         return card;

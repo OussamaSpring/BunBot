@@ -40,7 +40,8 @@ public class ModelDownloader
         ModelMetadata model,
         string downloadUrl,
         IProgress<ModelDownloadProgress>? progress,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Func<bool>? shouldKeepPartialOnCancel = null)
     {
         var modelsDir = await ResolveModelDirectoryAsync();
         var modelFolder = Path.Combine(modelsDir, model.Id);
@@ -88,8 +89,8 @@ public class ModelDownloader
         }
         catch (OperationCanceledException)
         {
-            // Explicit user cancellation cleans up partial files
-            if (File.Exists(tempPath))
+            // Explicit user cancellation cleans up partial files; pausing preserves .part for Range resume
+            if (shouldKeepPartialOnCancel?.Invoke() != true && File.Exists(tempPath))
                 File.Delete(tempPath);
             throw;
         }
@@ -164,6 +165,14 @@ public class ModelDownloader
 
         if (totalBytes > 0)
             progress?.Report(new ModelDownloadProgress(100, downloadedBytes, totalBytes, smoothedSpeed, TimeSpan.Zero));
+    }
+
+    public async Task DeletePartialFileAsync(ModelMetadata model)
+    {
+        var modelsDir = await ResolveModelDirectoryAsync();
+        var tempPath = Path.Combine(modelsDir, model.Id, model.FileName + ".part");
+        if (File.Exists(tempPath))
+            File.Delete(tempPath);
     }
 
     public async Task DeleteModelAsync(string modelId)

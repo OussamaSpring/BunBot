@@ -50,11 +50,11 @@
                     <local:TemporaryChatView x:Name="TemporaryChatViewControl" Visibility="Collapsed" />
                 </Grid>
 
-                <!--  In-app active download indicator pill  -->
+                <!--  In-app active download indicator pill (circular progress + compact ETA)  -->
                 <Border
                     Grid.Row="1"
                     Margin="24,12"
-                    Padding="14,8"
+                    Padding="12,8"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Top"
                     Background="{DynamicResource SurfaceContainerHighBrush}"
@@ -62,19 +62,24 @@
                     Cursor="Hand"
                     Effect="{StaticResource Elevation2}"
                     MouseLeftButtonUp="DownloadPill_Click"
+                    ToolTip="{Binding Settings.ActiveDownloadSummary}"
                     Visibility="{Binding Settings.HasActiveDownloads, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <materialDesign:PackIcon
-                            Width="16"
-                            Height="16"
+                        <ProgressBar
+                            Width="18"
+                            Height="18"
                             Margin="0,0,8,0"
                             VerticalAlignment="Center"
                             Foreground="{DynamicResource PrimaryBrush}"
-                            Kind="Download" />
+                            Maximum="100"
+                            Minimum="0"
+                            Style="{StaticResource MaterialDesignCircularProgressBar}"
+                            Value="{Binding Settings.ActiveDownloadPercentage}" />
                         <TextBlock
+                            VerticalAlignment="Center"
                             Foreground="{DynamicResource OnSurfaceBrush}"
                             Style="{StaticResource LabelMedium}"
-                            Text="{Binding Settings.ActiveDownloadSummary}" />
+                            Text="{Binding Settings.ActiveDownloadCompactText}" />
                     </StackPanel>
                 </Border>
 

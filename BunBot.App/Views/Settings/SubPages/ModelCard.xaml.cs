@@ -26,10 +26,14 @@ namespace BunBot.App.Views.Settings.SubPages
 
         private void UpdateActionButtons()
         {
+            bool isDownloadCard = Action == ModelCardAction.Download;
             DeleteBtn.Visibility = Action == ModelCardAction.Delete ? Visibility.Visible : Visibility.Collapsed;
-            DownloadBtn.Visibility = Action == ModelCardAction.Download && !IsDownloading && !IsAlreadyDownloaded ? Visibility.Visible : Visibility.Collapsed;
-            CancelDownloadBtn.Visibility = Action == ModelCardAction.Download && IsDownloading ? Visibility.Visible : Visibility.Collapsed;
-            DownloadedBadge.Visibility = Action == ModelCardAction.Download && !IsDownloading && IsAlreadyDownloaded ? Visibility.Visible : Visibility.Collapsed;
+            DownloadBtn.Visibility = isDownloadCard && !IsDownloading && !IsPaused && !IsAlreadyDownloaded ? Visibility.Visible : Visibility.Collapsed;
+            PauseDownloadBtn.Visibility = isDownloadCard && IsDownloading ? Visibility.Visible : Visibility.Collapsed;
+            ResumeDownloadBtn.Visibility = isDownloadCard && !IsDownloading && IsPaused ? Visibility.Visible : Visibility.Collapsed;
+            CancelDownloadBtn.Visibility = isDownloadCard && (IsDownloading || IsPaused) ? Visibility.Visible : Visibility.Collapsed;
+            DownloadedBadge.Visibility = isDownloadCard && !IsDownloading && !IsPaused && IsAlreadyDownloaded ? Visibility.Visible : Visibility.Collapsed;
+            DownloadProgressPanel.Visibility = isDownloadCard && (IsDownloading || IsPaused) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // ── Commands ──
@@ -63,6 +67,26 @@ namespace BunBot.App.Views.Settings.SubPages
             set => SetValue(CancelDownloadCommandProperty, value);
         }
 
+        public static readonly DependencyProperty PauseDownloadCommandProperty =
+            DependencyProperty.Register(nameof(PauseDownloadCommand), typeof(ICommand),
+                typeof(ModelCard), new PropertyMetadata(null));
+
+        public ICommand? PauseDownloadCommand
+        {
+            get => (ICommand?)GetValue(PauseDownloadCommandProperty);
+            set => SetValue(PauseDownloadCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty ResumeDownloadCommandProperty =
+            DependencyProperty.Register(nameof(ResumeDownloadCommand), typeof(ICommand),
+                typeof(ModelCard), new PropertyMetadata(null));
+
+        public ICommand? ResumeDownloadCommand
+        {
+            get => (ICommand?)GetValue(ResumeDownloadCommandProperty);
+            set => SetValue(ResumeDownloadCommandProperty, value);
+        }
+
         public static readonly DependencyProperty ShowDescriptionProperty =
             DependencyProperty.Register(nameof(ShowDescription), typeof(bool),
                 typeof(ModelCard), new PropertyMetadata(true));
@@ -81,6 +105,16 @@ namespace BunBot.App.Views.Settings.SubPages
         {
             get => (bool)GetValue(IsDownloadingProperty);
             set => SetValue(IsDownloadingProperty, value);
+        }
+
+        public static readonly DependencyProperty IsPausedProperty =
+            DependencyProperty.Register(nameof(IsPaused), typeof(bool),
+                typeof(ModelCard), new PropertyMetadata(false, OnActionChanged));
+
+        public bool IsPaused
+        {
+            get => (bool)GetValue(IsPausedProperty);
+            set => SetValue(IsPausedProperty, value);
         }
 
         public static readonly DependencyProperty IsAlreadyDownloadedProperty =

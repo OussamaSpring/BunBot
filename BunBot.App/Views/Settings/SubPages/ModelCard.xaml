@@ -98,10 +98,11 @@
                         Text="{Binding FileSize, ElementName=Root}" />
                 </StackPanel>
 
-                <!--  Download progress + speed (visible while downloading)  -->
+                <!--  Download progress + speed (visible while downloading or paused)  -->
                 <StackPanel
+                    x:Name="DownloadProgressPanel"
                     Margin="0,8,0,0"
-                    Visibility="{Binding IsDownloading, ElementName=Root, Converter={StaticResource BoolToVisibility}}">
+                    Visibility="Collapsed">
                     <TextBlock
                         Margin="0,0,0,4"
                         Foreground="{DynamicResource PrimaryBrush}"
@@ -140,15 +141,34 @@
                 Style="{DynamicResource StandardRoundIconButton}"
                 Visibility="Collapsed" />
 
-            <!--  Cancel download button — visible while downloading  -->
-            <controls:RippleButton
-                x:Name="CancelDownloadBtn"
+            <!--  Download controls (Pause/Resume + Cancel)  -->
+            <StackPanel
                 Grid.Column="1"
-                VerticalAlignment="Center"
-                Command="{Binding CancelDownloadCommand, ElementName=Root}"
-                PackIconKind="Close"
-                Style="{DynamicResource StandardRoundIconButton}"
-                Visibility="Collapsed" />
+                Orientation="Horizontal"
+                VerticalAlignment="Center">
+                <controls:RippleButton
+                    x:Name="PauseDownloadBtn"
+                    Command="{Binding PauseDownloadCommand, ElementName=Root}"
+                    PackIconKind="Pause"
+                    Style="{DynamicResource SmallStandardRoundIconButton}"
+                    ToolTip="Pause download"
+                    Visibility="Collapsed" />
+                <controls:RippleButton
+                    x:Name="ResumeDownloadBtn"
+                    Command="{Binding ResumeDownloadCommand, ElementName=Root}"
+                    PackIconKind="Play"
+                    Style="{DynamicResource SmallStandardRoundIconButton}"
+                    ToolTip="Resume download"
+                    Visibility="Collapsed" />
+                <controls:RippleButton
+                    x:Name="CancelDownloadBtn"
+                    Margin="2,0,0,0"
+                    Command="{Binding CancelDownloadCommand, ElementName=Root}"
+                    PackIconKind="Close"
+                    Style="{DynamicResource SmallStandardRoundIconButton}"
+                    ToolTip="Cancel download"
+                    Visibility="Collapsed" />
+            </StackPanel>
 
             <!--  Downloaded indicator — visible when Action=Download and already downloaded  -->
             <Border
