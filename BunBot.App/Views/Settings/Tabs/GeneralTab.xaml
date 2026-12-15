@@ -182,6 +182,7 @@
                     <controls:RippleButton
                         Grid.Column="1"
                         Height="36"
+                        Width="160"
                         Padding="14,0"
                         VerticalAlignment="Center"
                         Command="{Binding CheckOrInstallUpdateCommand}"
