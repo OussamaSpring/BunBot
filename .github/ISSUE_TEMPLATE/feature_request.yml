@@ -1,0 +1,26 @@
+name: Feature Request
+description: Suggest an enhancement or new capability for BunBot
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the use case or friction you ran into.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: How should it work in BunBot?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Alignment Check
+      options:
+        - label: This keeps BunBot offline-first and privacy-first (no telemetry or cloud lock-in).
+        - label: This remains model-agnostic across GGUF models.
