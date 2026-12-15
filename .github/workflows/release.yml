@@ -60,15 +60,29 @@ jobs:
             --outputDir "installer\Output"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          name: BunBot ${{ github.event.inputs.tag || github.ref_name }}
-          generate_release_notes: true
-          prerelease: ${{ contains(github.event.inputs.tag || github.ref_name, '-') }}
-          files: |
-            installer/Output/*.exe
-            installer/Output/*.nupkg
-            installer/Output/*.zip
-            installer/Output/releases.*.json
-            installer/Output/RELEASES*
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.event.inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "${{ github.ref_name }}" }
+          $isPre = $tag.Contains('-')
+
+          $assets = Get-ChildItem "installer\Output" -File | Where-Object {
+            $_.Extension -in @('.exe', '.nupkg', '.zip', '.json') -or $_.Name -like 'RELEASES*'
+          } | Select-Object -ExpandProperty FullName
+
+          # Clean up any leftover draft/release for the same tag before creating cleanly
+          $prevEap = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          gh release view "$tag" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release delete "$tag" --yes
+          }
+          $ErrorActionPreference = $prevEap
+
+          $args = @("release", "create", "$tag") + $assets + @("--title", "BunBot $tag", "--generate-notes", "--target", "${{ github.sha }}")
+          if ($isPre) { $args += "--prerelease" }
+
+          & gh @args
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
