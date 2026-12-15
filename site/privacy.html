@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — BunBot</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container section" style="max-width: 720px;">
+    <a href="./index.html" class="btn-secondary button-sm" style="margin-bottom: 24px;">Back to BunBot</a>
+    <h1 class="heading-2" style="margin-bottom: 16px;">Privacy Policy</h1>
+    <p class="body-3" style="color: var(--muted); margin-bottom: 24px;">
+      BunBot is built to keep every prompt, document, and downloaded AI model completely local on your Windows device.
+    </p>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <h2 class="title-2">Zero telemetry and analytics</h2>
+      <p class="body-6">BunBot does not collect analytics, usage metrics, crash telemetry, or conversation logs. Nothing leaves your computer during chat inference.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <h2 class="title-2">Local storage only</h2>
+      <p class="body-6">Your SQLite chat database, settings, and downloaded GGUF files are stored locally under your Windows AppData folder or your selected models folder. Temporary chats live only in RAM.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="title-2">Network activity</h2>
+      <p class="body-6">Network connections happen only when downloading the public model catalog, downloading a chosen GGUF model from Hugging Face, or checking GitHub Releases for app updates.</p>
+    </div>
+  </main>
+</body>
+</html>
