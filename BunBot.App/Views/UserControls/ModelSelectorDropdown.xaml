@@ -175,8 +175,9 @@
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,10"/>
                         <controls:RippleButton
-                            Style="{DynamicResource FilledSquareButton}"
+                            Style="{DynamicResource OutlinedSquareButton}"
                             Height="36"
+                            Width="200"
                             Padding="16,0"
                             Text="Add model"
                             PackIconKind="Plus"

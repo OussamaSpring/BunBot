@@ -31,7 +31,7 @@
                 HorizontalAlignment="Center"
                 Foreground="{DynamicResource OnSurfaceVariantBrush}"
                 Style="{StaticResource LabelSmall}"
-                Text="version 1.0.0 (Beta)" />
+                Text="version 1.1.0 (Beta)" />
             <Label
                 Padding="0"
                 HorizontalAlignment="Center"

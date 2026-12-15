@@ -33,7 +33,7 @@ public class SettingsRepositoryTests : IDisposable
         var version = await _settingsRepository.GetValueAsync("AppVersion");
 
         Assert.Equal("System", theme);
-        Assert.Equal("1.0.0", version);
+        Assert.Equal("1.1.0", version);
     }
 
     public void Dispose()

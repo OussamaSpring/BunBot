@@ -4,8 +4,8 @@
 ; 2. Compile this script in Inno Setup 6 (or run ISCC.exe installer\BunBot.iss)
 
 #define MyAppName "BunBot"
-#define MyAppVersion "1.0.0-beta"
-#define MyAppVerDisplay "1.0.0 (Beta)"
+#define MyAppVersion "1.1.0-beta"
+#define MyAppVerDisplay "1.1.0 (Beta)"
 #define MyAppPublisher "Oussama Azzouz"
 #define MyAppURL "https://github.com/OussamaSpring/BunBot"
 #define MyAppExeName "BunBot.exe"
@@ -29,7 +29,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=Output
-OutputBaseFilename=BunBot-1.0.0-Beta-Setup
+OutputBaseFilename=BunBot-1.1.0-Beta-Setup
 SetupIconFile=..\BunBot.App\Assets\Images\Icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max

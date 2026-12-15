@@ -113,7 +113,9 @@ namespace BunBot.App.Controls
         // ──────────────────────────────────────────────
         private Ellipse? _rippleEllipse;
         private Border? _stateLayer;
-        private Border? _rippleContainer;  // ← Change from Grid? to Border?
+        private Border? _rippleContainer;
+        private Point? _lastPointerDown;
+        private Storyboard? _activeRippleStoryboard;
 
         // ──────────────────────────────────────────────
         //  OnApplyTemplate
@@ -169,6 +171,12 @@ namespace BunBot.App.Controls
             }
         }
 
+        protected override void OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+        {
+            _lastPointerDown = e.GetPosition(this);
+            base.OnPreviewMouseLeftButtonDown(e);
+        }
+
         // ──────────────────────────────────────────────
         //  Ripple on click
         // ──────────────────────────────────────────────
@@ -185,27 +193,37 @@ namespace BunBot.App.Controls
         {
             if (_rippleEllipse == null || _rippleContainer == null) return;
 
-            // Size the ripple to cover the whole button
-            double size = Math.Max(ActualWidth, ActualHeight) * 2.2;
+            _activeRippleStoryboard?.Stop();
+
+            // Origin at pointer position when clicked, or center for keyboard activation
+            var origin = _lastPointerDown ?? new Point(ActualWidth / 2, ActualHeight / 2);
+            _lastPointerDown = null;
+
+            // Size the ripple to reach the farthest corner from origin
+            double dx = Math.Max(origin.X, ActualWidth - origin.X);
+            double dy = Math.Max(origin.Y, ActualHeight - origin.Y);
+            double radius = Math.Sqrt((dx * dx) + (dy * dy)) * 1.15;
+            double size = Math.Max(1, radius * 2);
+
             _rippleEllipse.Width = size;
             _rippleEllipse.Height = size;
-
-            // Center the ellipse within the container
             _rippleEllipse.Margin = new Thickness(
-                (ActualWidth - size) / 2,
-                (ActualHeight - size) / 2,
+                origin.X - radius,
+                origin.Y - radius,
                 0, 0);
 
-            // Build storyboard in code so we can set From/To dynamically
             var sb = new Storyboard();
+            Timeline.SetDesiredFrameRate(sb, 120);
 
-            // Scale: 0 → 1
+            var expandEase = new QuarticEase { EasingMode = EasingMode.EaseOut };
+
+            // Scale: 0.08 → 1 over 460ms
             var scaleX = new DoubleAnimation
             {
-                From = 0,
+                From = 0.08,
                 To = 1,
-                Duration = TimeSpan.FromMilliseconds(400),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                Duration = TimeSpan.FromMilliseconds(460),
+                EasingFunction = expandEase
             };
             var scaleY = scaleX.Clone();
 
@@ -216,15 +234,15 @@ namespace BunBot.App.Controls
             Storyboard.SetTargetProperty(scaleY,
                 new PropertyPath("(UIElement.RenderTransform).(ScaleTransform.ScaleY)"));
 
-            // Opacity: 1 → 0  (starts fading halfway through)
+            // M3-style soft opacity envelope (no harsh 1.0 flash)
             var fade = new DoubleAnimationUsingKeyFrames();
-            fade.KeyFrames.Add(new SplineDoubleKeyFrame(1,
+            fade.KeyFrames.Add(new SplineDoubleKeyFrame(0.18,
                 KeyTime.FromTimeSpan(TimeSpan.Zero)));
-            fade.KeyFrames.Add(new SplineDoubleKeyFrame(0.35,
-                KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200)),
+            fade.KeyFrames.Add(new SplineDoubleKeyFrame(0.14,
+                KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160)),
                 new KeySpline(0.2, 0, 0, 1)));
             fade.KeyFrames.Add(new SplineDoubleKeyFrame(0,
-                KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(400)),
+                KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(480)),
                 new KeySpline(0.2, 0, 0, 1)));
 
             Storyboard.SetTarget(fade, _rippleEllipse);
@@ -236,12 +254,13 @@ namespace BunBot.App.Controls
 
             // Reset before playing
             _rippleEllipse.Opacity = 0;
-            _rippleEllipse.RenderTransform = new ScaleTransform(0, 0)
+            _rippleEllipse.RenderTransform = new ScaleTransform(0.08, 0.08)
             {
                 CenterX = size / 2,
                 CenterY = size / 2
             };
 
+            _activeRippleStoryboard = sb;
             sb.Begin();
         }
     }
