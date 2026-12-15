@@ -4,6 +4,7 @@ using BunBot.App.Views.Settings;
 using BunBot.App.Views.UserControls;
 using BunBot.Models;
 using BunBot.Services.Runtime;
+using BunBot.Services.Updates;
 using BunBot.ViewModels;
 using BunBot.ViewModels.Base;
 using MaterialDesignThemes.Wpf;
@@ -62,6 +63,7 @@ namespace BunBot.App.Views
                 await _mainViewModel.InitializeAsync();
                 SyncChatViewState();
                 SyncTopBarState();
+                _ = CheckStartupUpdateAsync();
             };
 
             SizeChanged += (_, _) => UpdateResponsiveLayout(ActualWidth);
@@ -226,6 +228,23 @@ namespace BunBot.App.Views
             if (WindowState == WindowState.Minimized)
                 WindowState = WindowState.Normal;
             Activate();
+        }
+
+        private async Task CheckStartupUpdateAsync()
+        {
+            try
+            {
+                var updateService = ServiceLocator.Get<IAppUpdateService>();
+                var update = await updateService.CheckForUpdatesAsync();
+                if (update == null || DialogHost.IsDialogOpen("RootDialog"))
+                    return;
+
+                await DialogHost.Show(new UpdateAvailableDialog(update, updateService), "RootDialog");
+            }
+            catch
+            {
+                // Ignore update failures offline or when running unpackaged
+            }
         }
 
         protected override void OnClosing(CancelEventArgs e)

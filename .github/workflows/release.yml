@@ -1,0 +1,74 @@
+name: Release BunBot (Velopack)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore and Run Tests
+        run: dotnet test BunBot.sln -c Release
+
+      - name: Publish BunBot (win-x64 self-contained)
+        run: dotnet publish BunBot.App\BunBot.App.csproj -p:PublishProfile=Win64Release
+
+      - name: Install Velopack CLI (vpk)
+        run: dotnet tool install -g vpk
+
+      - name: Download previous Velopack releases for delta generation
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk download github --repoUrl "https://github.com/${{ github.repository }}" --outputDir "installer\Output" --pre
+
+      - name: Pack Velopack Windows Installer & Delta Updates
+        shell: pwsh
+        run: |
+          $rawTag = "${{ github.event.inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($rawTag)) { $rawTag = "${{ github.ref_name }}" }
+          $ver = $rawTag.TrimStart('v')
+          New-Item -ItemType Directory -Force -Path "installer\Output" | Out-Null
+          vpk pack `
+            --packId BunBot `
+            --packVersion "$ver" `
+            --packDir "BunBot.App\bin\publish\win-x64" `
+            --mainExe "BunBot.exe" `
+            --packTitle "BunBot" `
+            --packAuthors "Oussama Azzouz" `
+            --icon "BunBot.App\Assets\Images\Icon.ico" `
+            --outputDir "installer\Output"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: BunBot ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(github.event.inputs.tag || github.ref_name, '-') }}
+          files: |
+            installer/Output/*.exe
+            installer/Output/*.nupkg
+            installer/Output/*.zip
+            installer/Output/releases.*.json
+            installer/Output/RELEASES*

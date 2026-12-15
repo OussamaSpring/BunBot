@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <StartupObject>BunBot.App.Program</StartupObject>
     <TargetFramework>net8.0-windows</TargetFramework>
     <AssemblyName>BunBot</AssemblyName>
     <RootNamespace>BunBot.App</RootNamespace>
@@ -40,6 +41,7 @@
     <PackageReference Include="MdXaml" Version="1.27.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
     <PackageReference Include="SharpVectors" Version="1.8.5" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="WpfMath" Version="2.1.0" />
   </ItemGroup>
 

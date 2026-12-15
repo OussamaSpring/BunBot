@@ -1,6 +1,7 @@
 ﻿using BunBot.Data.Repositories.Interfaces;
 using BunBot.Models;
 using BunBot.Services.Models;
+using BunBot.Services.Updates;
 using BunBot.ViewModels.Base;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -16,6 +17,7 @@ public class SettingsViewModel : BaseViewModel
     private readonly ISettingsRepository _settingsRepository;
     private readonly ModelRegistry _modelRegistry;
     private readonly ModelDownloader _modelDownloader;
+    private readonly IAppUpdateService? _updateService;
 
 
     #region State Properties
@@ -25,6 +27,11 @@ public class SettingsViewModel : BaseViewModel
     private string _selectedTheme = "System";
     private string _downloadSearchQuery = string.Empty;
     private string _modelsDirectory = string.Empty;
+    private string _updateStatusText = "Up to date";
+    private bool _isCheckingForUpdates;
+    private bool _isDownloadingUpdate;
+    private int _updateDownloadProgress;
+    private AppUpdateInfo? _availableUpdate;
 
     public SettingsTab ActiveTab
     {
@@ -63,6 +70,50 @@ public class SettingsViewModel : BaseViewModel
         get => _modelsDirectory;
         set => SetProperty(ref _modelsDirectory, value);
     }
+
+    public string CurrentAppVersion => _updateService?.CurrentVersion ?? "1.1.0";
+
+    public string UpdateStatusText
+    {
+        get => _updateStatusText;
+        set => SetProperty(ref _updateStatusText, value);
+    }
+
+    public bool IsCheckingForUpdates
+    {
+        get => _isCheckingForUpdates;
+        set
+        {
+            if (SetProperty(ref _isCheckingForUpdates, value))
+                OnPropertyChanged(nameof(UpdateActionLabel));
+        }
+    }
+
+    public bool IsDownloadingUpdate
+    {
+        get => _isDownloadingUpdate;
+        set
+        {
+            if (SetProperty(ref _isDownloadingUpdate, value))
+                OnPropertyChanged(nameof(UpdateActionLabel));
+        }
+    }
+
+    public int UpdateDownloadProgress
+    {
+        get => _updateDownloadProgress;
+        set => SetProperty(ref _updateDownloadProgress, value);
+    }
+
+    public bool HasAvailableUpdate => _availableUpdate != null;
+
+    public string UpdateActionLabel => IsDownloadingUpdate
+        ? "Downloading..."
+        : IsCheckingForUpdates
+            ? "Checking..."
+            : _availableUpdate != null
+                ? $"Update to v{_availableUpdate.TargetVersion}"
+                : "Check for updates";
 
     public ObservableCollection<ModelMetadata> InstalledModels { get; } = new();
     public ObservableCollection<ModelMetadata> RemoteModels { get; } = new();
@@ -123,15 +174,20 @@ public class SettingsViewModel : BaseViewModel
     public ICommand ImportDataCommand { get; }
     public ICommand DeleteAllChatsCommand { get; }
     public ICommand ChangeModelsDirectoryCommand { get; }
+    public ICommand CheckOrInstallUpdateCommand { get; }
 
     #endregion
 
     public SettingsViewModel(ISettingsRepository settingsRepository,
-        ModelRegistry modelRegistry, ModelDownloader modelDownloader)
+        ModelRegistry modelRegistry, ModelDownloader modelDownloader,
+        IAppUpdateService? updateService = null)
     {
         _settingsRepository = settingsRepository;
         _modelRegistry = modelRegistry;
         _modelDownloader = modelDownloader;
+        _updateService = updateService;
+        if (_updateService != null && !_updateService.IsInstalled)
+            _updateStatusText = "Auto-updates active in installed builds";
 
         NavigateTabCommand = new RelayCommand(p =>
         {
@@ -168,6 +224,9 @@ public class SettingsViewModel : BaseViewModel
         ImportDataCommand = new RelayCommand(() => ImportDataRequested?.Invoke());
         DeleteAllChatsCommand = new RelayCommand(() => DeleteAllChatsRequested?.Invoke());
         ChangeModelsDirectoryCommand = new RelayCommand(() => ChangeModelsDirectoryRequested?.Invoke());
+        CheckOrInstallUpdateCommand = new AsyncRelayCommand(
+            async _ => await CheckOrInstallUpdateAsync(),
+            _ => !IsCheckingForUpdates && !IsDownloadingUpdate);
     }
 
     // ── Init ──────────────────────────────────────────────────
@@ -516,5 +575,69 @@ public class SettingsViewModel : BaseViewModel
     {
         await _settingsRepository.SetValueAsync("Theme", theme);
         ThemeChanged?.Invoke(theme);
+    }
+
+    // ── Updates ───────────────────────────────────────────────
+
+    private async Task CheckOrInstallUpdateAsync()
+    {
+        if (_updateService == null)
+        {
+            UpdateStatusText = "Update service unavailable.";
+            return;
+        }
+
+        if (!_updateService.IsInstalled)
+        {
+            UpdateStatusText = "Updates are enabled when running the installed BunBot release.";
+            return;
+        }
+
+        if (_availableUpdate != null)
+        {
+            IsDownloadingUpdate = true;
+            UpdateDownloadProgress = 0;
+            UpdateStatusText = $"Downloading v{_availableUpdate.TargetVersion}...";
+            try
+            {
+                var progress = new Progress<int>(pct =>
+                {
+                    UpdateDownloadProgress = pct;
+                    UpdateStatusText = $"Downloading v{_availableUpdate.TargetVersion}... {pct}%";
+                });
+                await _updateService.DownloadAndApplyAsync(_availableUpdate, progress);
+            }
+            catch (Exception ex)
+            {
+                UpdateStatusText = $"Update failed: {ex.Message}";
+            }
+            finally
+            {
+                IsDownloadingUpdate = false;
+            }
+            return;
+        }
+
+        IsCheckingForUpdates = true;
+        UpdateStatusText = "Checking GitHub Releases...";
+        try
+        {
+            var update = await _updateService.CheckForUpdatesAsync();
+            _availableUpdate = update;
+            OnPropertyChanged(nameof(HasAvailableUpdate));
+            OnPropertyChanged(nameof(UpdateActionLabel));
+
+            UpdateStatusText = update != null
+                ? $"Version v{update.TargetVersion} is available!"
+                : $"You're on the latest version (v{CurrentAppVersion}).";
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText = $"Unable to check updates: {ex.Message}";
+        }
+        finally
+        {
+            IsCheckingForUpdates = false;
+        }
     }
 }

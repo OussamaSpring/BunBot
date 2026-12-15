@@ -8,6 +8,7 @@ using BunBot.Services.Chat;
 using BunBot.Services.Documents;
 using BunBot.Services.Models;
 using BunBot.Services.Runtime;
+using BunBot.Services.Updates;
 using BunBot.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
@@ -60,6 +61,7 @@ public partial class App : Application
         // App services
         services.AddSingleton(dispatcher);
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IAppUpdateService, VelopackUpdateService>();
 
         // ViewModels
         services.AddSingleton<MainViewModel>();
