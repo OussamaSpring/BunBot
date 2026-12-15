@@ -50,7 +50,7 @@ internal static class Schema
         INSERT OR IGNORE INTO Settings (Key, Value) VALUES ('Theme',           'System');
         INSERT OR IGNORE INTO Settings (Key, Value) VALUES ('ActiveModelId',   '');
         INSERT OR IGNORE INTO Settings (Key, Value) VALUES ('ModelsDirectory', '');
-        INSERT OR IGNORE INTO Settings (Key, Value) VALUES ('AppVersion',      '1.1.0');
+        INSERT OR IGNORE INTO Settings (Key, Value) VALUES ('AppVersion',      '1.2.0');
 
         CREATE INDEX IF NOT EXISTS idx_messages_chat_id   ON Messages(ChatId);
         CREATE INDEX IF NOT EXISTS idx_chats_updated_at   ON Chats(UpdatedAt DESC);
