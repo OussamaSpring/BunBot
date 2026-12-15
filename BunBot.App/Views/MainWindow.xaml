@@ -74,7 +74,7 @@
                             Maximum="100"
                             Minimum="0"
                             Style="{StaticResource MaterialDesignCircularProgressBar}"
-                            Value="{Binding Settings.ActiveDownloadPercentage}" />
+                            Value="{Binding Settings.ActiveDownloadPercentage, Mode=OneWay}" />
                         <TextBlock
                             VerticalAlignment="Center"
                             Foreground="{DynamicResource OnSurfaceBrush}"
