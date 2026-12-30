@@ -33,10 +33,18 @@
 - **100% Local & Private:** Zero telemetry, zero cloud APIs, and zero accounts. All chats and downloaded models live locally in `%APPDATA%\BunBot\`.
 - **Model-Agnostic GGUF Runtime:** Run any GGUF model via `LLamaSharp` (`llama.cpp`) with automatic GGUF chat-template detection and configurable context size, temperature, threads, and GPU layers.
 - **34-Model Built-in Catalog:** Browse and download 34+ famous open-weight models (from `SmolLM2 135M` and `Phi-4` up to `Qwen 2.5 72B` and `Llama 3.3 70B`) with HTTP Range resume, Pause/Resume controls, live speed/ETA, and a custom download folder.
-- **Rich Markdown & LaTeX Math:** Streams token-by-token with syntax-styled code block cards (language header + one-click copy), tables, blockquotes, and inline/display KaTeX math (`WpfMath`).
+- **Rich Markdown & LaTeX Math:** Native pure-WPF `Markdig` renderer with incremental block streaming, hierarchical headings, nested & task lists, rounded aligned tables, syntax-highlighted code block cards (`AvalonEdit`, Light/Dark theme-aware + one-click copy), blockquotes, and inline/display LaTeX math (`WpfMath`).
 - **Document Attachments:** Attach `.pdf`, `.docx`, `.txt`, `.md`, code, or data files as conversation context with fast early-stop extraction.
 - **Temporary Chats & Instant Search:** Toggle incognito chats (kept strictly in memory) or search titles and message content in real time.
 - **Material Design 3 UI & Auto-Updates:** Responsive Large/Small layouts, Light/Dark/System themes, system-tray background downloads, and automatic delta updates via **Velopack**.
+
+---
+
+## What's New in v1.3.0
+
+- **Native Pure-WPF Markdown Renderer (`Markdig`):** Replaced `MdXaml` / `FlowDocument` with a custom `Markdig` AST-to-WPF renderer featuring clear heading hierarchy (`H1`–`H6`), nested & task lists, rounded aligned tables (with zebra striping and inline math inside cells), inline code pills, blockquotes, and clean horizontal rules.
+- **Syntax-Highlighted Code Blocks (`AvalonEdit`):** Code cards now render with Light/Dark theme-aware syntax highlighting and update in-place during streaming.
+- **Reliable LaTeX & Incremental Streaming:** Properly preserves backtick code containing `$` or `\(...\)`, renders inline math inside bold/headings/lists/tables, and updates only changed/trailing blocks while streaming.
 
 ---
 
@@ -84,7 +92,7 @@ dotnet run --project BunBot.App\BunBot.App.csproj
 
 ### Package a Self-Contained Release (Velopack)
 ```powershell
-.\installer\pack-velopack.ps1 -Version 1.2.1
+.\installer\pack-velopack.ps1 -Version 1.3.0
 ```
 Outputs the self-contained Windows x64 installer and update packages to `installer\Output\`.
 
