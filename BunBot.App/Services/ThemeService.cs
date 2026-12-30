@@ -8,6 +8,10 @@ namespace BunBot.App.Services;
 public class ThemeService : IThemeService
 {
     private readonly ISettingsRepository _settingsRepository;
+    private bool _isDark;
+
+    public bool IsDark => _isDark;
+    public event Action<bool>? ThemeChanged;
 
     public ThemeService(ISettingsRepository settingsRepository)
     {
@@ -29,9 +33,11 @@ public class ThemeService : IThemeService
             _ => IsSystemDark()
         };
 
+        _isDark = isDark;
 
         // Swap your semantic brushes
         SwapSemanticBrushes(isDark);
+        ThemeChanged?.Invoke(isDark);
     }
 
     private void SwapSemanticBrushes(bool isDark)
