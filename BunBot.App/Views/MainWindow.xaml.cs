@@ -35,6 +35,7 @@ namespace BunBot.App.Views
         public MainWindow()
         {
             InitializeComponent();
+            ClampInitialWindowSizeToWorkArea();
 
             _mainViewModel = ServiceLocator.Get<MainViewModel>();
             DataContext = _mainViewModel;
@@ -67,6 +68,25 @@ namespace BunBot.App.Views
             };
 
             SizeChanged += (_, _) => UpdateResponsiveLayout(ActualWidth);
+        }
+
+        private void ClampInitialWindowSizeToWorkArea()
+        {
+            var workArea = SystemParameters.WorkArea;
+            if (workArea.Width <= 0 || workArea.Height <= 0)
+                return;
+
+            var maxWidth = Math.Max(MinWidth, workArea.Width * 0.92);
+            var maxHeight = Math.Max(MinHeight, workArea.Height * 0.92);
+
+            if (Width > maxWidth)
+                Width = maxWidth;
+            if (Height > maxHeight)
+                Height = maxHeight;
+
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = workArea.Left + Math.Max(0, (workArea.Width - Width) / 2.0);
+            Top = workArea.Top + Math.Max(0, (workArea.Height - Height) / 2.0);
         }
 
         private void WireEvents()

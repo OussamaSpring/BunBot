@@ -194,15 +194,30 @@ public class ModelDownloader
     {
         var saved = await _settingsRepository.GetValueAsync("ModelsDirectory");
 
-        if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
-            return saved;
+        if (!string.IsNullOrWhiteSpace(saved))
+        {
+            var exists = await Task.Run(() =>
+            {
+                try
+                {
+                    return Directory.Exists(saved);
+                }
+                catch
+                {
+                    return false;
+                }
+            });
+
+            if (exists)
+                return saved;
+        }
 
         // Default: %APPDATA%/BunBot/Models
         var defaultDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "BunBot", "Models");
 
-        Directory.CreateDirectory(defaultDir);
+        await Task.Run(() => Directory.CreateDirectory(defaultDir));
         await _settingsRepository.SetValueAsync("ModelsDirectory", defaultDir);
         return defaultDir;
     }

@@ -40,6 +40,14 @@
 
 ---
 
+## What's New in v1.2.1
+
+- **Resilient Download Location Picker:** Changing the default models folder no longer freezes when the previously saved path is missing or on a disconnected external drive.
+- **Better Startup Window Placement:** BunBot now opens centered inside your screen's work area at a balanced default size (`1280×800`, scaled down automatically on smaller/high-DPI displays).
+- **UI Polish:** Fixed-width update action button in Settings → General.
+
+---
+
 ## Architecture
 
 BunBot follows strict one-way MVVM layering across five projects:
@@ -76,7 +84,7 @@ dotnet run --project BunBot.App\BunBot.App.csproj
 
 ### Package a Self-Contained Release (Velopack)
 ```powershell
-.\installer\pack-velopack.ps1 -Version 1.2.0
+.\installer\pack-velopack.ps1 -Version 1.2.1
 ```
 Outputs the self-contained Windows x64 installer and update packages to `installer\Output\`.
 

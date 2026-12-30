@@ -15,6 +15,7 @@ namespace BunBot.App.Views.Settings
     public partial class SettingsWindow : Window
     {
         private bool _isCompact;
+        private bool _isOpeningFolderDialog;
         private readonly SettingsViewModel _vm;
         private RippleButton? _activeNavButton;
 
@@ -182,14 +183,126 @@ namespace BunBot.App.Views.Settings
 
         private async Task OnChangeModelsDirectoryRequestedAsync()
         {
-            var dlg = new OpenFolderDialog
-            {
-                Title = "Select default models download folder",
-                InitialDirectory = _vm.ModelsDirectory
-            };
+            if (_isOpeningFolderDialog)
+                return;
 
-            if (dlg.ShowDialog(this) == true)
-                await _vm.SetModelsDirectoryAsync(dlg.FolderName);
+            _isOpeningFolderDialog = true;
+            try
+            {
+                var safeInitialDir = await ResolveSafeInitialDirectoryAsync(_vm.ModelsDirectory);
+
+                var dlg = new OpenFolderDialog
+                {
+                    Title = "Select default models download folder"
+                };
+
+                if (!string.IsNullOrEmpty(safeInitialDir))
+                    dlg.InitialDirectory = safeInitialDir;
+
+                if (dlg.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dlg.FolderName))
+                {
+                    try
+                    {
+                        await _vm.SetModelsDirectoryAsync(dlg.FolderName);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(
+                            this,
+                            $"Could not use the selected folder:\n{ex.Message}",
+                            "Download location",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                    }
+                }
+            }
+            finally
+            {
+                _isOpeningFolderDialog = false;
+            }
+        }
+
+        private static async Task<string?> ResolveSafeInitialDirectoryAsync(string? preferredPath)
+        {
+            var candidates = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(preferredPath))
+            {
+                candidates.Add(preferredPath);
+                try
+                {
+                    var parent = System.IO.Path.GetDirectoryName(preferredPath.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
+                    if (!string.IsNullOrWhiteSpace(parent))
+                        candidates.Add(parent);
+                }
+                catch
+                {
+                    // Ignore malformed saved paths and fall back below.
+                }
+            }
+
+            var defaultModelsDir = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "BunBot", "Models");
+            candidates.Add(defaultModelsDir);
+
+            var documentsDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (!string.IsNullOrWhiteSpace(documentsDir))
+                candidates.Add(documentsDir);
+
+            var userProfileDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (!string.IsNullOrWhiteSpace(userProfileDir))
+                candidates.Add(userProfileDir);
+
+            var checkedUnreachableRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                string? root = null;
+                try
+                {
+                    root = System.IO.Path.GetPathRoot(candidate);
+                }
+                catch
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(root) && checkedUnreachableRoots.Contains(root))
+                    continue;
+
+                var reachable = await ProbeDirectoryExistsAsync(candidate, TimeSpan.FromMilliseconds(750));
+                if (reachable)
+                    return candidate;
+
+                // Avoid stalling again on other paths from the same disconnected drive/share.
+                if (!string.IsNullOrWhiteSpace(root))
+                {
+                    var rootReachable = await ProbeDirectoryExistsAsync(root, TimeSpan.FromMilliseconds(500));
+                    if (!rootReachable)
+                        checkedUnreachableRoots.Add(root);
+                }
+            }
+
+            return null;
+        }
+
+        private static async Task<bool> ProbeDirectoryExistsAsync(string path, TimeSpan timeout)
+        {
+            var probeTask = Task.Run(() =>
+            {
+                try
+                {
+                    return System.IO.Directory.Exists(path);
+                }
+                catch
+                {
+                    return false;
+                }
+            });
+
+            var completed = await Task.WhenAny(probeTask, Task.Delay(timeout));
+            return completed == probeTask && await probeTask;
         }
 
         #endregion

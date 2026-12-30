@@ -71,7 +71,7 @@ public class SettingsViewModel : BaseViewModel
         set => SetProperty(ref _modelsDirectory, value);
     }
 
-    public string CurrentAppVersion => _updateService?.CurrentVersion ?? "1.2.0";
+    public string CurrentAppVersion => _updateService?.CurrentVersion ?? "1.2.1";
 
     public string UpdateStatusText
     {
@@ -252,7 +252,7 @@ public class SettingsViewModel : BaseViewModel
         if (string.IsNullOrWhiteSpace(directoryPath))
             return;
 
-        Directory.CreateDirectory(directoryPath);
+        await Task.Run(() => Directory.CreateDirectory(directoryPath));
         await _settingsRepository.SetValueAsync("ModelsDirectory", directoryPath);
         ModelsDirectory = directoryPath;
     }
