@@ -78,6 +78,8 @@ public class MainViewModel : BaseViewModel
         {
             IsSettingsOpened = true;
             await Settings.LoadAsync();
+            Settings.ActiveTab = SettingsTab.General;
+            Settings.ModelsSubPage = ModelsSubPage.None;
             SettingsWindowRequested?.Invoke();
         },
         _ => !IsSettingsOpened

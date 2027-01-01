@@ -61,7 +61,7 @@ namespace BunBot.App.Views.Settings
             Loaded += (_, _) =>
             {
                 AnimateOpen();
-                SelectTab(NavGeneral);
+                ApplyInitialNavigationState();
             };
         }
 
@@ -369,6 +369,38 @@ namespace BunBot.App.Views.Settings
         private void NavAbout_Click(object sender, RoutedEventArgs e)
             => SelectTab(NavAbout);
 
+        private void ApplyInitialNavigationState()
+        {
+            var initialTab = _vm.ActiveTab switch
+            {
+                SettingsTab.Models => NavModels,
+                SettingsTab.Data => NavData,
+                SettingsTab.About => NavAbout,
+                _ => NavGeneral
+            };
+            SelectTab(initialTab);
+
+            if (_vm.ActiveTab == SettingsTab.Models)
+            {
+                if (_vm.ModelsSubPage == ModelsSubPage.Download)
+                {
+                    OpenSubPage(
+                        PageDownload,
+                        (TranslateTransform?)PageDownload.RenderTransform ?? new TranslateTransform(),
+                        "Download models",
+                        animate: false);
+                }
+                else if (_vm.ModelsSubPage == ModelsSubPage.Installed)
+                {
+                    OpenSubPage(
+                        PageInstalled,
+                        (TranslateTransform?)PageInstalled.RenderTransform ?? new TranslateTransform(),
+                        "Installed models",
+                        animate: false);
+                }
+            }
+        }
+
         private void SelectTab(RippleButton navBtn)
         {
             if (_activeNavButton != null)
@@ -376,6 +408,11 @@ namespace BunBot.App.Views.Settings
 
             navBtn.IsToggled = true;
             _activeNavButton = navBtn;
+
+            _vm.ActiveTab = navBtn == NavModels ? SettingsTab.Models
+                : navBtn == NavData ? SettingsTab.Data
+                : navBtn == NavAbout ? SettingsTab.About
+                : SettingsTab.General;
 
             TabGeneral.Visibility = navBtn == NavGeneral ? Visibility.Visible : Visibility.Collapsed;
             TabModels.Visibility = navBtn == NavModels ? Visibility.Visible : Visibility.Collapsed;
@@ -422,7 +459,7 @@ namespace BunBot.App.Views.Settings
             OpenSubPage(PageDownload, (TranslateTransform?)PageDownload.RenderTransform ?? new TranslateTransform(), "Download models");
         }
 
-        private void OpenSubPage(UIElement page, TranslateTransform translate, string title)
+        private void OpenSubPage(UIElement page, TranslateTransform translate, string title, bool animate = true)
         {
             // Switch heading
             TitleText.Visibility = Visibility.Collapsed;
@@ -435,13 +472,23 @@ namespace BunBot.App.Views.Settings
             NavColumn.Width = new GridLength(0);
             GapColumn.Width = new GridLength(0);
 
-            // Slide in
+            // Show page (slide in when navigating interactively, snap directly when deep-linking)
             page.Visibility = Visibility.Visible;
-            translate.BeginAnimation(TranslateTransform.XProperty, Anim(600, 0));
+            if (animate)
+            {
+                translate.BeginAnimation(TranslateTransform.XProperty, Anim(600, 0));
+            }
+            else
+            {
+                translate.BeginAnimation(TranslateTransform.XProperty, null);
+                translate.X = 0;
+            }
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
+            _vm.ModelsSubPage = ModelsSubPage.None;
+
             // Slide out whichever sub-page is visible
             if (PageInstalled.Visibility == Visibility.Visible)
                 CloseSubPage(PageInstalled, (TranslateTransform?)PageInstalled.RenderTransform ?? new TranslateTransform());

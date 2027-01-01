@@ -238,8 +238,8 @@ namespace BunBot.App.Views
 
         private void DownloadPill_Click(object sender, MouseButtonEventArgs e)
         {
-            if (_mainViewModel.OpenSettingsCommand.CanExecute(null))
-                _mainViewModel.OpenSettingsCommand.Execute(null);
+            if (_mainViewModel.OpenDownloadModelsCommand.CanExecute(null))
+                _mainViewModel.OpenDownloadModelsCommand.Execute(null);
         }
 
         private void RestoreFromTray()
