@@ -151,7 +151,7 @@
                     Margin="10,4,10,12"
                     Effect="{StaticResource Elevation2}">
 
-                <Grid>
+                <StackPanel>
                     <ListBox x:Name="ModelList"
                              MaxHeight="300"
                              Background="Transparent"
@@ -162,9 +162,9 @@
                              ItemContainerStyle="{StaticResource ModelItemStyle}"
                              SelectionChanged="ModelList_SelectionChanged"/>
 
-                    <!-- Empty state when no models are installed -->
+                    <!-- Empty state label when no models are installed -->
                     <StackPanel x:Name="EmptyStatePanel"
-                                Margin="12,10"
+                                Margin="12,10,12,10"
                                 Visibility="Collapsed"
                                 HorizontalAlignment="Center">
                         <TextBlock Text="No models available"
@@ -172,19 +172,26 @@
                                    FontSize="{StaticResource FontSize14}"
                                    FontWeight="Medium"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,0,0,10"/>
-                        <controls:RippleButton
-                            Style="{DynamicResource OutlinedSquareButton}"
-                            Height="36"
-                            Width="200"
-                            Padding="16,0"
-                            Text="Add model"
-                            PackIconKind="Plus"
-                            HorizontalAlignment="Center"
-                            Click="AddModelButton_Click"/>
+                                   HorizontalAlignment="Center"/>
                     </StackPanel>
-                </Grid>
+
+                    <Separator x:Name="AddModelSeparator"
+                               Height="1"
+                               Margin="6,6,6,6"
+                               Background="{DynamicResource OutlineVariantBrush}"
+                               Visibility="Collapsed"/>
+
+                    <!-- Always-available Add model action -->
+                    <controls:RippleButton
+                        Style="{DynamicResource OutlinedSquareButton}"
+                        Height="36"
+                        Margin="4,2,4,4"
+                        Padding="16,0"
+                        Text="Add model"
+                        PackIconKind="Plus"
+                        HorizontalAlignment="Stretch"
+                        Click="AddModelButton_Click"/>
+                </StackPanel>
 
             </Border>
         </Popup>

@@ -125,6 +125,7 @@ namespace BunBot.App.Views.UserControls
             bool isEmpty = Models == null || Models.Count == 0;
             ModelList.Visibility = isEmpty ? Visibility.Collapsed : Visibility.Visible;
             EmptyStatePanel.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
+            AddModelSeparator.Visibility = isEmpty ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void AddModelButton_Click(object sender, RoutedEventArgs e)

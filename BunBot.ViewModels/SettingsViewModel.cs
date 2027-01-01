@@ -304,6 +304,7 @@ public class SettingsViewModel : BaseViewModel
                     FilteredRemoteModels.Add(m);
                     RemoteModelCards.Add(CreateCard(m, isInstalled: false, isAlreadyDownloaded: installedIds.Contains(m.Id)));
                 }
+                ReorderRemoteModelCards();
             }
             catch
             {
@@ -347,6 +348,7 @@ public class SettingsViewModel : BaseViewModel
             initialCard.IsDownloading = true;
             initialCard.DownloadProgress = 0;
             initialCard.DownloadStatusText = "Starting download...";
+            ReorderRemoteModelCards();
         }
 
         var progress = new Progress<ModelDownloadProgress>(p =>
@@ -399,6 +401,7 @@ public class SettingsViewModel : BaseViewModel
                     liveCard.IsPaused = true;
                     liveCard.DownloadProgress = pct;
                     liveCard.DownloadStatusText = pausedText;
+                    ReorderRemoteModelCards();
                 }
             }
         }
@@ -425,8 +428,33 @@ public class SettingsViewModel : BaseViewModel
                     liveCard.IsPaused = false;
                     liveCard.DownloadProgress = 0;
                     liveCard.DownloadStatusText = string.Empty;
+                    ReorderRemoteModelCards();
                 }
             }
+        }
+    }
+
+    private void ReorderRemoteModelCards()
+    {
+        if (RemoteModelCards.Count <= 1)
+            return;
+
+        var orderIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < RemoteModels.Count; i++)
+            orderIndex[RemoteModels[i].Id] = i;
+
+        var sorted = RemoteModelCards
+            .OrderByDescending(c => c.IsDownloading)
+            .ThenByDescending(c => c.IsPaused)
+            .ThenBy(c => c.Model != null && orderIndex.TryGetValue(c.Model.Id, out var idx) ? idx : int.MaxValue)
+            .ToList();
+
+        for (int targetIndex = 0; targetIndex < sorted.Count; targetIndex++)
+        {
+            var card = sorted[targetIndex];
+            var currentIndex = RemoteModelCards.IndexOf(card);
+            if (currentIndex >= 0 && currentIndex != targetIndex)
+                RemoteModelCards.Move(currentIndex, targetIndex);
         }
     }
 
@@ -511,6 +539,7 @@ public class SettingsViewModel : BaseViewModel
                 liveCard.IsPaused = false;
                 liveCard.DownloadProgress = 0;
                 liveCard.DownloadStatusText = string.Empty;
+                ReorderRemoteModelCards();
             }
         }
     }
