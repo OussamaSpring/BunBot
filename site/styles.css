@@ -446,6 +446,13 @@ button {
   text-align: left;
 }
 
+.hero-screenshot {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
 .app-chrome {
   display: flex;
   align-items: center;

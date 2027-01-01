@@ -71,7 +71,7 @@ public class SettingsViewModel : BaseViewModel
         set => SetProperty(ref _modelsDirectory, value);
     }
 
-    public string CurrentAppVersion => _updateService?.CurrentVersion ?? "1.3.0";
+    public string CurrentAppVersion => _updateService?.CurrentVersion ?? "1.3.1";
 
     public string UpdateStatusText
     {

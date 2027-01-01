@@ -1,6 +1,7 @@
 ﻿using BunBot.ViewModels;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -9,6 +10,7 @@ namespace BunBot.App.Views.Settings.SubPages
 {
     public partial class DownloadModelsPage : UserControl
     {
+        private const string ModelFinderUrl = "https://oussamaspring.github.io/BunBot/model-finder.html";
         private ObservableCollection<ModelCardViewModel> _allModels = [];
 
         public static readonly DependencyProperty ModelsProperty =
@@ -65,6 +67,33 @@ namespace BunBot.App.Views.Settings.SubPages
         private void ClearSearch_Click(object sender, MouseButtonEventArgs e)
         {
             SearchBox.Text = string.Empty;
+        }
+
+        private void OpenModelFinder_Click(object sender, RoutedEventArgs e)
+            => OpenModelFinder();
+
+        private void OpenModelFinder_Click(object sender, MouseButtonEventArgs e)
+            => OpenModelFinder();
+
+        private void DismissModelFinderBanner_Click(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            ModelFinderBanner.Visibility = Visibility.Collapsed;
+        }
+
+        private static void OpenModelFinder()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(ModelFinderUrl)
+                {
+                    UseShellExecute = true
+                });
+            }
+            catch
+            {
+                // Ignore browser launch failures
+            }
         }
 
         private void ApplyFilter()

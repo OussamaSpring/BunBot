@@ -40,6 +40,16 @@
 
 ---
 
+## What's New in v1.3.1
+
+- **Model Finder Shortcut in Download Models:** Added a quick compass button next to the search field and a dismissible tip banner linking straight to the online RAM & CPU Model Finder (`model-finder.html`).
+- **Model Selector & Downloads Polish:** Kept the **Add model** button visible in the TopBar model dropdown even when models are installed (fixed `216px` width), and pinned active/paused downloads to the top of the Download Models list until finished.
+- **Navigation Fix:** Clicking **Add model** or the top-corner download progress pill now opens **Settings → Models → Download models** directly instead of the General tab.
+- **Material Design 3 Scrollbars:** Added slim, rounded, theme-aware scrollbars across chats, lists, dropdowns, tables, and code blocks.
+- **Landing Page Updates:** Replaced the hero mockup with a real app screenshot, added a dedicated RAM & CPU Model Finder page, and added cache-busting asset versioning.
+
+---
+
 ## What's New in v1.3.0
 
 - **Native Pure-WPF Markdown Renderer (`Markdig`):** Replaced `MdXaml` / `FlowDocument` with a custom `Markdig` AST-to-WPF renderer featuring clear heading hierarchy (`H1`–`H6`), nested & task lists, rounded aligned tables (with zebra striping and inline math inside cells), inline code pills, blockquotes, and clean horizontal rules.
@@ -92,7 +102,7 @@ dotnet run --project BunBot.App\BunBot.App.csproj
 
 ### Package a Self-Contained Release (Velopack)
 ```powershell
-.\installer\pack-velopack.ps1 -Version 1.3.0
+.\installer\pack-velopack.ps1 -Version 1.3.1
 ```
 Outputs the self-contained Windows x64 installer and update packages to `installer\Output\`.
 

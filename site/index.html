@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=1.3.1" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -111,7 +111,7 @@
     <section id="top" class="hero container">
       <div class="hero-badge caption-4">
         <span class="hero-dot" aria-hidden="true"></span>
-        <span id="release-badge">v1.3.0 Beta · Windows 10 and 11 · GPLv3</span>
+        <span id="release-badge">v1.3.1 Beta · Windows 10 and 11 · GPLv3</span>
       </div>
 
       <h1 class="heading-1 hero-title">
@@ -137,39 +137,13 @@
         </div>
       </div>
 
-      <!-- Product Preview Mockup -->
+      <!-- Product Preview Screenshot -->
       <div class="app-frame reveal">
-        <div class="app-chrome">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <img src="./assets/icon.svg" alt="BunBot app icon" width="20" height="20" />
-            <span class="title-4">Qwen 2.5 7B · 4.68 GB</span>
-          </div>
-          <span class="caption-4" style="color: var(--muted);">Offline ready</span>
-        </div>
-
-        <div class="app-grid">
-          <aside class="app-sidebar" aria-label="Sample chat history">
-            <span class="caption-4" style="color: var(--muted);">Your chats</span>
-            <div class="app-sidebar-item is-active body-5">Linear algebra review</div>
-            <div class="app-sidebar-item body-6">Python grade mean script</div>
-            <div class="app-sidebar-item body-6">Q4 contract summary.pdf</div>
-          </aside>
-
-          <div class="app-chat">
-            <div class="msg-user body-5">Write a clean Python function to calculate the average of grades.</div>
-            <div class="msg-assistant">
-              <p class="body-5">Here is a concise helper using Python standard math:</p>
-              <div class="code-card">
-                <div class="code-head caption-4">
-                  <span>python</span>
-                  <span>Copy code</span>
-                </div>
-                <pre class="code-body"><code>def calculate_mean(grades):
-    return sum(grades) / len(grades) if grades else 0.0</code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
+        <img
+          src="./assets/app-preview.png?v=1.3.1"
+          alt="BunBot desktop app running Phi-4-mini locally on Windows"
+          class="hero-screenshot"
+          loading="eager" />
       </div>
     </section>
 
@@ -386,6 +360,6 @@
     </div>
   </footer>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=1.3.1"></script>
 </body>
 </html>
