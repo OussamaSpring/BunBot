@@ -61,6 +61,7 @@
       <div class="nav-links">
         <a href="#features" class="nav-link caption-1" aria-current="true">Features</a>
         <a href="#models" class="nav-link caption-1">Models</a>
+        <a href="./model-finder.html" class="nav-link caption-1">Model finder</a>
         <a href="#how-it-works" class="nav-link caption-1">How it works</a>
         <a href="#faq" class="nav-link caption-1">FAQ</a>
       </div>
@@ -99,6 +100,7 @@
   <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
     <a href="#features" class="drawer-link heading-5">Features</a>
     <a href="#models" class="drawer-link heading-5">Models</a>
+    <a href="./model-finder.html" class="drawer-link heading-5">Model finder</a>
     <a href="#how-it-works" class="drawer-link heading-5">How it works</a>
     <a href="#faq" class="drawer-link heading-5">FAQ</a>
     <a href="https://github.com/OussamaSpring/BunBot/releases/latest" data-download-cta class="drawer-link btn-primary button-md" style="margin-top: 16px;">Download for Windows</a>
@@ -233,79 +235,13 @@
       <div class="section-header reveal">
         <h2 class="heading-2">34 verified GGUF models ready to download</h2>
         <p class="body-3">Start small with 135M models for instant replies on laptops, or run 32B to 72B flagship models on high memory workstations.</p>
-      </div>
-
-      <!-- PC Spec Model Finder (100% static client-side) -->
-      <div id="model-finder" class="finder-card reveal" aria-labelledby="finder-title">
-        <div class="finder-head">
-          <div>
-            <h3 id="finder-title" class="title-1">Find the best model for your PC</h3>
-            <p class="body-6 finder-sub">Runs privately in your browser against all 34 models in the catalog.</p>
-          </div>
-          <span id="finder-budget" class="model-badge caption-4">Loading catalog...</span>
-        </div>
-
-        <div class="finder-inputs">
-          <label class="finder-field">
-            <span class="caption-4 finder-label">System RAM</span>
-            <select id="spec-ram" class="finder-select body-6">
-              <option value="4">4 GB RAM</option>
-              <option value="8">8 GB RAM</option>
-              <option value="16" selected>16 GB RAM</option>
-              <option value="32">32 GB RAM</option>
-              <option value="64">64 GB RAM</option>
-              <option value="128">128 GB RAM</option>
-            </select>
-          </label>
-
-          <label class="finder-field">
-            <span class="caption-4 finder-label">CPU cores</span>
-            <select id="spec-cpu" class="finder-select body-6">
-              <option value="low">2 to 4 cores (budget or older)</option>
-              <option value="mid" selected>6 to 8 cores (modern)</option>
-              <option value="high">12+ cores (workstation)</option>
-            </select>
-          </label>
-
-          <label class="finder-field">
-            <span class="caption-4 finder-label">GPU VRAM</span>
-            <select id="spec-gpu" class="finder-select body-6">
-              <option value="0" selected>Integrated or none</option>
-              <option value="4">4 GB VRAM</option>
-              <option value="6">6 GB VRAM</option>
-              <option value="8">8 GB VRAM</option>
-              <option value="12">12 GB VRAM</option>
-              <option value="16">16 GB VRAM</option>
-              <option value="24">24 GB+ VRAM</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="finder-goal-row">
-          <div class="finder-goal-group">
-            <span class="caption-4 finder-label">Primary goal</span>
-            <div class="filter-pills" role="group" aria-label="Primary model goal">
-              <button class="pill caption-1 is-active" type="button" data-goal="general">General</button>
-              <button class="pill caption-1" type="button" data-goal="coding">Coding</button>
-              <button class="pill caption-1" type="button" data-goal="reasoning">Reasoning</button>
-              <button class="pill caption-1" type="button" data-goal="math">Math</button>
-              <button class="pill caption-1" type="button" data-goal="fast">Fast</button>
-            </div>
-          </div>
-
-          <button id="finder-show-compatible" class="btn-secondary button-sm" type="button">
-            Show compatible models
-          </button>
-        </div>
-
-        <p id="finder-gpu-note" class="caption-5 finder-note">
-          Current BunBot builds run on CPU and system RAM. GPU selection is saved for upcoming acceleration.
-        </p>
-
-        <div id="finder-results" class="finder-results" aria-live="polite">
-          <div class="skeleton-card" aria-hidden="true"></div>
-          <div class="skeleton-card" aria-hidden="true"></div>
-          <div class="skeleton-card" aria-hidden="true"></div>
+        <div class="section-header-cta">
+          <a href="./model-finder.html" class="btn-secondary button-sm">
+            <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+              <path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/>
+            </svg>
+            Find the best model for your PC
+          </a>
         </div>
       </div>
 
